@@ -93,7 +93,8 @@ Status: fixed in 39d161b
 ## To check (not reproduced)
 
 - A real, multi-MB BMP download in desktop Chrome and Edge. The automated browser cannot do it (see above). Checked by hand: not yet.
-- Cine at 30 fps in a visible window (F02-E4). The test browser throttles frames, so speed is not measured.
+- ~~Cine at 30 fps in a visible window (F02-E4).~~ Measured in the desktop window (D04-H1): 15.0 / 30.3 fps on this PC and on GitHub's Windows machine.
+- **Cine on Mac.** On GitHub's Mac machine (run 45192106418) cine reached 6.6 fps when set to 15 but 19.5 fps when set to 30, after a full warm-up loop. That machine has no graphics card, which explains a low ceiling, but not 15 being slower than 30. It may be timer throttling on that machine, or a real problem on macOS. Check on a real Mac: play the demo at 15 and at 30 and compare.
 - Drag a folder from Explorer (F01-H4) and whole-series export to a folder (F11-E2). Both need the OS file dialog or drag source and are not automated.
 - F03-H1 (length in mm) failed once in a full run on 2026-11-23: the label read under 130 mm. It then passed 3 times in a row on its own. Probably the drag landing before the panel finished fitting under load. Watch for it again.
 - Inside the desktop window: save dialogs for export, copy to clipboard and the series-to-folder picker. The browser versions are tested; the Electron ones only by the D1 checks that load and open.
