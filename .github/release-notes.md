@@ -10,7 +10,7 @@ Put in a patient CD and Raybit opens it by itself. You can also open a folder, f
 
 ### First start
 
-These files are not code-signed yet, so your computer asks once:
+These files are not code-signed, so your computer asks once:
 
 - **Windows:** "Windows protected your PC". Click **More info**, then **Run anyway**.
 - **Mac:** "Raybit can't be opened". Right-click Raybit in Applications, choose **Open**, then **Open**.
