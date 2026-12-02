@@ -4,7 +4,7 @@
 
 <h1 align="center">Raybit</h1>
 
-<p align="center">A free DICOM viewer for CT, MRI and X-ray images. Windows and Mac. Works offline.</p>
+<p align="center">A free DICOM viewer for CT, MRI and X-ray images. Windows and Mac, fully offline, or right in your browser.</p>
 
 <p align="center">
   <a href="https://github.com/Holmes-99/dicom-viewer/releases/latest/download/Raybit-Setup.exe"><b>Download for Windows</b></a>
@@ -12,6 +12,8 @@
   <a href="https://github.com/Holmes-99/dicom-viewer/releases/latest/download/Raybit-Portable.exe">Windows portable</a>
   ·
   <a href="https://github.com/Holmes-99/dicom-viewer/releases/latest/download/Raybit-Mac.dmg"><b>Download for Mac</b></a>
+  ·
+  <a href="https://holmes-99.github.io/dicom-viewer/"><b>Use it in your browser</b></a>
   <br>
   <a href="https://github.com/Holmes-99/dicom-viewer/releases">All versions and release notes</a>
 </p>
@@ -30,7 +32,9 @@ Feature-complete and in everyday use: I built it for my father and brother, and 
 - Make a patient disc folder that has a DICOMDIR and a copy of the viewer.
 - Reads compressed images too: JPEG, JPEG Lossless, JPEG-LS, JPEG 2000, HTJ2K, RLE and Deflate.
 
-It never connects to the internet. Your images stay on your computer.
+The desktop app never connects to the internet. Your images stay on your computer.
+
+The browser version is the same viewer. It opens images from your computer and never uploads them. Opening a patient disc by itself and making a disc folder are in the desktop app.
 
 ## First start
 
@@ -45,4 +49,4 @@ Raybit shows images. It is not a certified medical device. The clinician reading
 
 ## For developers
 
-The app lives in [app/](app/): Electron, React, TypeScript and Cornerstone3D. Its README covers building and testing. The planning documents live in [replica/](replica/): the feature list, architecture, design tokens, brand, bugs and build log. Publishing a new version means pushing a tag such as `v0.2.0`. GitHub then builds and tests the Windows and Mac versions, and puts the files on the Releases page.
+The app lives in [app/](app/): Electron, React, TypeScript and Cornerstone3D. Its README covers building and testing. The planning documents live in [replica/](replica/): the feature list, architecture, design tokens, brand, bugs and build log. Publishing a new version means pushing a tag such as `v0.2.0`. GitHub then builds and tests the Windows and Mac versions, and puts the files on the Releases page. Every change to the app on `main` also updates the browser version on GitHub Pages.

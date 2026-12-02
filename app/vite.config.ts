@@ -3,6 +3,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
+  // the web version lives under /dicom-viewer/ on GitHub Pages; the desktop app serves from app://viewer/
+  base: process.env.VIEWER_BASE ?? '/',
   plugins: [react(), tailwindcss()],
   server: { port: 5173, strictPort: true },
   // xmlbuilder2 (pulled in through the metadata package) extends Node's EventEmitter

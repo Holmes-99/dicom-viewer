@@ -363,7 +363,7 @@ export default function ViewerApp() {
           {soon('Print', <Printer size={I} />)}
           <ToolButton icon={<Tags size={I} />} label="DICOM tags" shortcut="F2" onClick={openTags} disabled={!session} />
           <div className="flex-1" />
-          <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setNotice(true) }, { label: 'Design system page', onSelect: () => { location.hash = '#/design' } }]} />
+          <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setNotice(true) }, ...(import.meta.env.DEV ? [{ label: 'Design system page', onSelect: () => { location.hash = '#/design' } }] : [])]} />
         </Toolbar>
 
         {progress && (

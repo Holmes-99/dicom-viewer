@@ -90,11 +90,11 @@ export const webSource: DataSource = {
   },
 
   async openDemo(onProgress) {
-    const names: string[] = await (await fetch('/demo/index.json')).json()
+    const names: string[] = await (await fetch(`${import.meta.env.BASE_URL}demo/index.json`)).json()
     const files: File[] = []
     let done = 0
     await Promise.all(names.map(async (n, i) => {
-      const blob = await (await fetch(`/demo/${n}`)).blob()
+      const blob = await (await fetch(`${import.meta.env.BASE_URL}demo/${n}`)).blob()
       files[i] = new File([blob], n, { type: 'application/dicom' })
       onProgress?.({ done: ++done, total: names.length * 2 })
     }))
