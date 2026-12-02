@@ -114,6 +114,12 @@ The demo study now also has a coronal series (series 5, 48 slices, same frame of
 - **Releases.** Installers have stable names (`Raybit-Setup.exe`, `Raybit-Portable.exe`, `Raybit-Mac.dmg`). Pushing a `v*` tag builds, tests and publishes them on the GitHub Releases page with `.github/release-notes.md`. The README links to `releases/latest/download/…`.
 - Results: 54 of 54 browser tests and 10 of 10 desktop checks pass.
 
+## 2026-12-02: v0.2.1 security and Mac fixes
+
+- Electron 45.4.1 → 45.6.0 (browser security fixes). `npm audit fix` fixed the critical cross-spawn issue in the build tools. What is left is either only in build tools (tar needs 8.x, which electron-builder does not take yet) or not reached by the shipped app (uuid's buffer check, adm-zip and fflate are not in `dist/`).
+- Mac: the app is now ad-hoc signed (`identity: '-'`), and the build checks the signature of the app and of the copy inside the dmg. First-open steps changed to Privacy & Security → Open Anyway, because macOS 15 dropped right-click → Open.
+- Results: 54 of 54 browser tests and 10 of 10 desktop checks pass.
+
 ## Next
 
 1. Try a real patient CD in a real drive (Windows and Mac).

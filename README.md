@@ -37,7 +37,7 @@ It never connects to the internet. Your images stay on your computer.
 The downloads are not code-signed, so your computer warns you once:
 
 - **Windows:** "Windows protected your PC". Click **More info**, then **Run anyway**.
-- **Mac:** right-click Raybit in Applications, choose **Open**, then **Open**.
+- **Mac:** open Raybit once, and close the message that says Apple could not check it. Then open System Settings → **Privacy & Security**, scroll down, click **Open Anyway** next to Raybit, and confirm. After that it opens normally.
 
 ## Not a medical device
 

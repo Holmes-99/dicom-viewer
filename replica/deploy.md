@@ -31,7 +31,7 @@ Claude prepares the builds and the release notes. Holmes-99 makes the account an
 - [ ] smoke test on a clean Windows 10 and 11 PC, and on a Mac (Apple Silicon and Intel): open the demo, a folder, a CD and a ZIP; offline check passes
 - [ ] **code signing (Holmes-99 decides):**
   - Windows certificate, about US$100–400/year. Without it: a SmartScreen "unknown publisher" warning.
-  - Apple Developer, US$99/year, for notarization. Without it: right-click → Open the first time.
+  - Apple Developer, US$99/year, for notarization. Without it: the first time, System Settings → Privacy & Security → Open Anyway (macOS 15 and later dropped the right-click → Open way).
   - The app works either way.
 - [ ] version number and changelog
 - [ ] GitHub Release with the four files plus SHA-256 checksums, published only on Holmes-99's go
