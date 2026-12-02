@@ -34,6 +34,7 @@ jobs:
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: 1 # the web version needs no Electron
+      - run: npm run demo # the made-up phantom study behind "Try the demo study"
       - run: npm run build
         env:
           VIEWER_BASE: /dicom-viewer/
