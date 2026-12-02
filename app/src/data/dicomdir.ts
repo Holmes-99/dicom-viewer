@@ -11,7 +11,7 @@ const EXPLICIT_LE = '1.2.840.10008.1.2.1'
 const IMPLICIT_LE = '1.2.840.10008.1.2'
 // this viewer's implementation class UID (a 2.25 UUID-derived root, generated once)
 const IMPLEMENTATION_UID = '2.25.302458165207431069227538160402719858411'
-const IMPLEMENTATION_VERSION = 'DICOMVIEWER_0_1'
+const IMPLEMENTATION_VERSION = 'RAYBIT_0_1'
 
 type El = { tag: number; vr: string; value: Uint8Array }
 const LONG = new Set(['OB', 'OW', 'OF', 'SQ', 'UT', 'UN'])

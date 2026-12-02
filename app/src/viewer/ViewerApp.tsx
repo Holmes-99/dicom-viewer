@@ -9,7 +9,7 @@ import { Dialog, DialogClose, Progress, Toast, TooltipProvider, type MenuEntry }
 import { DataTable, type Column } from '../ui/DataTable'
 import { Popover } from 'radix-ui'
 import { webSource, filesFromDrop, DISC_INDEX } from '../data/webSource'
-import { desktop, fetchOpened } from '../data/desktop'
+import { desktop, fetchOpened, type DriveDisc, type OpenedFile } from '../data/desktop'
 import { allSeries, findSeries, studyOf, type OpenProgress, type Series, type Session } from '../data/types'
 import { initEngine, setActiveTool, setReferenceSource, setSyncedViewports, stackViewport, type ToolId } from './engine'
 import {
@@ -31,7 +31,7 @@ const vpId = (i: number) => `panel-${i}`
 const I = 20
 const NOTICE_KEY = 'viewer.notice.v1'
 
-type ToastMsg = { tone: 'success' | 'warning' | 'danger'; title: string; body?: string }
+type ToastMsg = { tone: 'success' | 'warning' | 'danger'; title: string; body?: string; disc?: DriveDisc }
 
 export default function ViewerApp() {
   const [engineReady, setEngineReady] = useState(false)
@@ -123,14 +123,37 @@ export default function ViewerApp() {
   // desktop: files from a double-click, "Open with", a second launch or the disc launcher
   const openHandedOver = useRef(openFiles)
   useEffect(() => { openHandedOver.current = openFiles })
+  const openList = useCallback(async (list: OpenedFile[]) => {
+    if (!list.length) return
+    setProgress({ done: 0, total: list.length * 2 })
+    const files = await fetchOpened(list, (done) => setProgress({ done, total: list.length * 2 }))
+    openHandedOver.current(files)
+  }, [])
   useEffect(() => {
     if (!engineReady || !desktop) return
-    desktop.onOpenRequest(async (list) => {
-      setProgress({ done: 0, total: list.length * 2 })
-      const files = await fetchOpened(list, (done) => setProgress({ done, total: list.length * 2 }))
-      openHandedOver.current(files)
+    desktop.onOpenRequest(openList)
+  }, [engineReady, openList])
+
+  // desktop: a patient disc put in a drive opens by itself when nothing is open; otherwise it is offered
+  const [drives, setDrives] = useState<DriveDisc[]>([])
+  const busy = useRef(false)
+  useEffect(() => { busy.current = !!session || !!progress })
+  const openDrive = useCallback(async (d: DriveDisc) => {
+    setToast(null)
+    const list = await desktop!.drives.open(d.id)
+    if (list.length) openList(list)
+    else setToast({ tone: 'warning', title: `The disc in ${d.name} is gone`, body: 'Put it back in, then try again.' })
+  }, [openList])
+  useEffect(() => {
+    if (!engineReady || !desktop) return
+    desktop.drives.watch(({ discs, inserted }) => {
+      setDrives(discs)
+      const d = discs.find((x) => inserted.includes(x.id))
+      if (!d) return
+      if (!busy.current) openDrive(d)
+      else setToast({ tone: 'success', title: `Disc found in ${d.name}`, body: 'It has DICOM images.', disc: d })
     })
-  }, [engineReady])
+  }, [engineReady, openDrive])
 
   // ------------------------------------------------------------ panel helpers
   const activeId = vpId(active)
@@ -242,7 +265,9 @@ export default function ViewerApp() {
   const openMenu: MenuEntry[] = [
     { label: 'Open folder…', shortcut: 'Ctrl+O', icon: <FolderOpen size={14} />, onSelect: () => folderInput.current?.click() },
     { label: 'Open files…', shortcut: 'Ctrl+Shift+O', onSelect: () => fileInput.current?.click() },
-    { label: 'Open disc', icon: <Disc size={14} />, disabled: true },
+    ...(drives.length
+      ? drives.map((d) => ({ label: `Open disc in ${d.name}`, icon: <Disc size={14} />, onSelect: () => openDrive(d) }))
+      : [{ label: desktop ? 'Open disc (no disc found)' : 'Open disc (desktop app)', icon: <Disc size={14} />, disabled: true }]),
     { label: 'Open ZIP archive…', onSelect: () => zipInput.current?.click() },
     { type: 'separator' },
     { label: 'Search PACS…', icon: <Server size={14} />, disabled: true },
@@ -295,6 +320,8 @@ export default function ViewerApp() {
         <input ref={zipInput} aria-label="Choose ZIP archives to open" type="file" accept=".zip,application/zip" multiple hidden onChange={(e) => { openFiles(e.target.files); e.target.value = '' }} />
 
         <Toolbar>
+          <ToolButton icon={<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={26} height={26} className="rounded-md" />} label="About Raybit" onClick={() => setNotice(true)} />
+          <ToolSep />
           <ToolButton icon={<FolderOpen size={I} />} label="Open folder" shortcut="Ctrl+O" onClick={() => folderInput.current?.click()} menu={openMenu} />
           <ToolSep />
           <Popover.Root>
@@ -336,7 +363,7 @@ export default function ViewerApp() {
           {soon('Print', <Printer size={I} />)}
           <ToolButton icon={<Tags size={I} />} label="DICOM tags" shortcut="F2" onClick={openTags} disabled={!session} />
           <div className="flex-1" />
-          <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About this viewer', onSelect: () => setNotice(true) }, { label: 'Design system page', onSelect: () => { location.hash = '#/design' } }]} />
+          <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setNotice(true) }, { label: 'Design system page', onSelect: () => { location.hash = '#/design' } }]} />
         </Toolbar>
 
         {progress && (
@@ -388,14 +415,19 @@ export default function ViewerApp() {
                   </>} />
               </div>
             )}
-            {!session && !progress && <StartScreen onFolder={() => folderInput.current?.click()} onFiles={() => fileInput.current?.click()} onDemo={openDemo} />}
+            {!session && !progress && <StartScreen onFolder={() => folderInput.current?.click()} onFiles={() => fileInput.current?.click()} onDemo={openDemo} drives={drives} onDrive={openDrive} />}
             {dropping && (
               <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-lg border-2 border-dashed border-accent bg-black/60 text-lg">Drop files or folders to open them</div>
             )}
           </div>
         </div>
 
-        {toast && <div className="fixed bottom-4 right-4 z-50"><Toast {...toast} onClose={() => setToast(null)} /></div>}
+        {toast && (
+          <div className="fixed bottom-4 right-4 z-50">
+            <Toast tone={toast.tone} title={toast.title} body={toast.body} onClose={() => setToast(null)}
+              action={toast.disc && <Button size="sm" variant="primary" onClick={() => openDrive(toast.disc!)}><Disc size={14} />Open disc</Button>} />
+          </div>
+        )}
 
         <SeriesDialog open={seriesOpen} onOpenChange={setSeriesOpen} session={session}
           onPick={(uid) => { showInActive(uid); setSeriesOpen(false) }} />
@@ -422,7 +454,7 @@ export default function ViewerApp() {
           <div className="flex gap-3">
             <Info size={18} className="mt-0.5 shrink-0 text-accent" aria-hidden />
             <p className="text-sm text-muted">
-              This is a free image viewer. It is not a certified medical device. It shows the images; the clinician who reads them is responsible for any diagnosis or treatment decision. Images you open stay on this computer.
+              Raybit is a free image viewer. It is not a certified medical device. It shows the images; the clinician who reads them is responsible for any diagnosis or treatment decision. Images you open stay on this computer.
             </p>
           </div>
           {isFirstRun() && <Checkbox label="I understand" checked={noticeAck} onChange={setNoticeAck} />}
@@ -443,17 +475,22 @@ const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2
 
 function isFirstRun() { try { return localStorage.getItem(NOTICE_KEY) !== '1' } catch { return true } }
 
-function StartScreen({ onFolder, onFiles, onDemo }: { onFolder: () => void; onFiles: () => void; onDemo: () => void }) {
+function StartScreen({ onFolder, onFiles, onDemo, drives, onDrive }: {
+  onFolder: () => void; onFiles: () => void; onDemo: () => void; drives: DriveDisc[]; onDrive: (d: DriveDisc) => void
+}) {
   return (
     <div className="absolute inset-0 grid place-items-center bg-bg p-4">
       <div className="flex w-full max-w-md flex-col items-center gap-4 rounded-lg border border-dashed border-border p-8 text-center">
-        <FolderOpen size={32} className="text-muted" aria-hidden />
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={56} height={56} className="rounded-xl" />
         <div>
           <h1 className="text-lg">Open a study</h1>
-          <p className="text-sm text-muted">Pick a folder, a disc or files, or drag them onto this window.</p>
+          <p className="text-sm text-muted">
+            {desktop ? 'Put in a patient disc and it opens by itself. Or pick a folder or files, or drag them onto this window.' : 'Pick a folder, a disc or files, or drag them onto this window.'}
+          </p>
         </div>
         <div className="flex flex-wrap justify-center gap-2">
-          <Button variant="primary" onClick={onFolder}><FolderOpen size={14} />Open folder</Button>
+          {drives.map((d) => <Button key={d.id} variant="primary" onClick={() => onDrive(d)}><Disc size={14} />Open disc in {d.name}</Button>)}
+          <Button variant={drives.length ? 'secondary' : 'primary'} onClick={onFolder}><FolderOpen size={14} />Open folder</Button>
           <Button onClick={onFiles}>Open files</Button>
         </div>
         <Button variant="ghost" size="sm" onClick={onDemo}><Sparkles size={14} />Try the demo study</Button>

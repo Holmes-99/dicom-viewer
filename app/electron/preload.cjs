@@ -17,6 +17,17 @@ contextBridge.exposeInMainWorld('viewer', {
     file: (id, parts, bytes) => ipcRenderer.invoke('disc:file', id, parts, bytes),
     finish: (id, withViewer) => ipcRenderer.invoke('disc:finish', id, withViewer),
   },
+  /**
+   * Patient discs in the drives. The callback gets `{ discs: { id, name }[], inserted: id[] }` now and on every
+   * change; `inserted` are the discs that just arrived (or were there at launch). `open(id)` lists a disc's files.
+   */
+  drives: {
+    watch(cb) {
+      ipcRenderer.on('discs-changed', (_e, state) => cb(state))
+      ipcRenderer.invoke('discs:list').then(cb)
+    },
+    open: (id) => ipcRenderer.invoke('discs:open', id),
+  },
   onOpenRequest(cb) {
     ipcRenderer.on('open-request', (_e, list) => cb(list))
     ipcRenderer.invoke('viewer:ready').then((list) => { if (list.length) cb(list) })

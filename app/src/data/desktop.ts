@@ -11,8 +11,14 @@ type Bridge = {
     file(id: string, parts: string[], bytes: Uint8Array): Promise<boolean>
     finish(id: string, withViewer: boolean): Promise<{ name: string; bytes: number; viewer: boolean } | null>
   }
+  drives: {
+    watch(cb: (state: { discs: DriveDisc[]; inserted: string[] }) => void): void
+    open(id: string): Promise<OpenedFile[]>
+  }
   onOpenRequest(cb: (files: OpenedFile[]) => void): void
 }
+/** a patient disc in a drive: an id and a short name such as "E:" */
+export type DriveDisc = { id: string; name: string }
 
 export const desktop: Bridge | undefined = (window as unknown as { viewer?: Bridge }).viewer
 

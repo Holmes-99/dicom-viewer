@@ -25,13 +25,13 @@ protocol.registerSchemesAsPrivileged([
 function portableDataDir() {
   const dir = process.env.PORTABLE_EXECUTABLE_DIR
   if (!dir) return null
-  const next = path.join(dir, 'DICOM Viewer data')
+  const next = path.join(dir, 'Raybit data')
   try {
     fs.mkdirSync(next, { recursive: true })
     fs.accessSync(next, fs.constants.W_OK)
     return next
   } catch {
-    return path.join(app.getPath('temp'), 'DICOM Viewer data')
+    return path.join(app.getPath('temp'), 'Raybit data')
   }
 }
 const dataDir = process.env.VIEWER_USER_DATA || portableDataDir()
@@ -109,7 +109,7 @@ function listFiles(paths) {
 // The page sends the images and the DICOMDIR it built; this side only writes them into the folder the user
 // picked, under names it checks, then adds the viewer, autorun.inf and a START HERE note.
 const VIEWER_DIR = 'Viewer'
-const VIEWER_EXE = 'DICOM Viewer.exe'
+const VIEWER_EXE = 'Raybit.exe'
 /** id -> target folder */
 const discs = new Map()
 
@@ -144,7 +144,7 @@ const START_HERE = (viewer) => [
     : 'This disc has no viewer program on it.',
   'Mac, or any other computer: open the DICOMDIR file or the DICOM folder with a DICOM viewer.',
   '',
-  'The viewer is free, needs no installation and never connects to the internet.',
+  'The viewer (Raybit) is free, needs no installation and never connects to the internet.',
   'It is not a certified medical device: the doctor reading the images makes the diagnosis.',
   '',
 ].join('\r\n')
@@ -209,6 +209,48 @@ function discNextToApp() {
   return []
 }
 
+// ------------------------------------------------------------ discs in the drives
+// Every few seconds, look for a patient disc (DICOMDIR or a DICOM folder at the root) in each removable drive.
+// The page learns a short name ("E:") and an id, never the path. Tests point VIEWER_DRIVE_ROOTS at folders;
+// any other test launch (VIEWER_USER_DATA set) watches no drives, so a disc left in this PC cannot disturb it.
+const DRIVE_POLL_MS = 2500
+/** root -> { id, name } for each drive that holds a DICOM disc now */
+const drives = new Map()
+function driveRoots() {
+  if (process.env.VIEWER_DRIVE_ROOTS !== undefined) return process.env.VIEWER_DRIVE_ROOTS.split(path.delimiter).filter(Boolean)
+  if (process.env.VIEWER_USER_DATA) return []
+  if (process.platform === 'win32') return [...'DEFGHIJKLMNOPQRSTUVWXYZ'].map((l) => `${l}:\\`)
+  const base = process.platform === 'darwin' ? '/Volumes' : path.join('/media', require('node:os').userInfo().username)
+  try { return fs.readdirSync(base).map((n) => path.join(base, n)) } catch { return [] }
+}
+async function holdsDicom(root) {
+  for (const n of ['DICOMDIR', 'DICOM']) {
+    try { await fs.promises.access(path.join(root, n)); return true } catch { /* not there */ }
+  }
+  return false
+}
+const driveName = (root) => (process.platform === 'win32' && /^[A-Z]:\\$/i.test(root) ? root.slice(0, 2) : path.basename(root))
+let polling = null
+function pollDrives() {
+  polling ??= (async () => {
+    const roots = driveRoots()
+    const now = new Set((await Promise.all(roots.map(async (r) => ((await holdsDicom(r)) ? r : null)))).filter(Boolean))
+    const inserted = []
+    let changed = false
+    for (const r of now) {
+      if (drives.has(r)) continue
+      const d = { id: crypto.randomUUID(), name: driveName(r) }
+      drives.set(r, d)
+      inserted.push(d.id)
+      changed = true
+    }
+    for (const r of [...drives.keys()]) if (!now.has(r)) { drives.delete(r); changed = true }
+    if (changed && rendererReady && win) win.webContents.send('discs-changed', { discs: [...drives.values()], inserted })
+  })().finally(() => { polling = null })
+  return polling
+}
+const rootOf = (id) => [...drives].find(([, d]) => d.id === id)?.[0]
+
 // ------------------------------------------------------------ app:// protocol
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -265,6 +307,8 @@ async function serve(req) {
 function createWindow() {
   win = new BrowserWindow({
     width: 1440, height: 900, minWidth: 800, minHeight: 600,
+    title: 'Raybit',
+    icon: path.join(__dirname, 'icon.png'),
     backgroundColor: '#0b0d10',
     show: false,
     autoHideMenuBar: true,
@@ -312,6 +356,21 @@ app.whenReady().then(() => {
 
   pending.push(...pathsFromArgv(process.argv))
   if (!pending.length) pending.push(...discNextToApp())
+  // a disc already in a drive at launch opens by itself too, unless the launch was given something to open
+  const handedSomething = pending.length > 0
+  const firstPoll = pollDrives()
+  setInterval(pollDrives, DRIVE_POLL_MS).unref?.()
+  ipcMain.handle('discs:list', async (e) => {
+    if (e.sender !== win?.webContents) return { discs: [], inserted: [] }
+    await firstPoll
+    const discs = [...drives.values()]
+    return { discs, inserted: handedSomething ? [] : discs.map((d) => d.id) }
+  })
+  ipcMain.handle('discs:open', (e, id) => {
+    const root = typeof id === 'string' ? rootOf(id) : undefined
+    if (e.sender !== win?.webContents || !root) return []
+    return listFiles([root])
+  })
   createWindow()
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow() })
 })

@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 const exe = process.platform === 'darwin'
-  ? join('release', 'mac-universal', 'DICOM Viewer.app', 'Contents', 'MacOS', 'DICOM Viewer')
-  : join('release', 'win-unpacked', 'DICOM Viewer.exe')
+  ? join('release', 'mac-universal', 'Raybit.app', 'Contents', 'MacOS', 'Raybit')
+  : join('release', 'win-unpacked', 'Raybit.exe')
 if (!existsSync(exe)) throw new Error(`${exe} not found: run npm run dist first`)
 execSync('npx playwright test -c playwright.desktop.config.ts', { stdio: 'inherit', env: { ...process.env, VIEWER_EXE: join(process.cwd(), exe) } })
