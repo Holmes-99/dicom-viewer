@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/build/icon.png" alt="Raybit icon: a white bunny inside a glowing blue CT scanner" width="128" height="128">
+  <img src="build/icon.png" alt="Raybit icon: a white bunny inside a glowing blue CT scanner" width="128" height="128">
 </p>
 
 <h1 align="center">Raybit</h1>
@@ -16,6 +16,10 @@
   <a href="https://holmes-99.github.io/dicom-viewer/"><b>Use it in your browser</b></a>
   <br>
   <a href="https://github.com/Holmes-99/dicom-viewer/releases">All versions and release notes</a>
+</p>
+
+<p align="center">
+  <img src="docs/images/S02-sync.png" alt="Raybit showing two series of the demo chest CT side by side, synced, in lung and soft-tissue windows" width="900">
 </p>
 
 ## Status
@@ -66,4 +70,17 @@ Raybit is free and open source under the [MIT License](LICENSE).
 
 ## For developers
 
-The app lives in [app/](app/): Electron, React, TypeScript and Cornerstone3D. Its README covers building and testing. The planning documents live in [replica/](replica/): the feature list, architecture, design tokens, brand, bugs and build log. Publishing a new version means pushing a tag such as `v0.2.0`. GitHub then builds and tests the Windows and Mac versions, and puts the files on the Releases page. Every change to the app on `main` also updates the browser version on GitHub Pages.
+Raybit is built with Electron, React, TypeScript and Cornerstone3D.
+
+```
+npm install
+npm run demo
+npm run dev
+```
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): setting up, commands, pull requests and releases
+- [docs/architecture.md](docs/architecture.md): how the viewer, the desktop shell and the offline lock fit together
+- [docs/design.md](docs/design.md): the icon, colours, type and voice
+- [docs/testing.md](docs/testing.md): the browser and desktop tests
+- [CHANGELOG.md](CHANGELOG.md): what changed in each version
+- [SECURITY.md](SECURITY.md): reporting a security problem privately

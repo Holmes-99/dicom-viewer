@@ -22,22 +22,19 @@ jobs:
           - os: windows-latest
             script: dist
             files: |
-              app/release/*.exe
+              release/*.exe
           - os: macos-latest
             script: dist:mac
             files: |
-              app/release/*.dmg
+              release/*.dmg
     runs-on: ${{ matrix.os }}
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - run: node node_modules/electron/install.js
       # synthetic demo study (no patient data); it ships inside the app for "Try the demo study"

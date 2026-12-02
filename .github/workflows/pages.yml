@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['app/**', '.github/workflows/pages.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package*.json', 'vite.config.ts', '.github/workflows/pages.yml']
 
 permissions:
   contents: read
@@ -21,16 +21,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: 1 # the web version needs no Electron
@@ -40,7 +37,7 @@ jobs:
           VIEWER_BASE: /dicom-viewer/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: app/dist
+          path: dist
 
   deploy:
     needs: build

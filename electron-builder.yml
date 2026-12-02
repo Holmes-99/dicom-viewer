@@ -1,0 +1,64 @@
+# D2 packaging: `npm run dist` (Windows: installer + portable) and `npm run dist:mac` (on a Mac: universal dmg).
+# Icons come from build/icon.png (npm run icons). File names carry no version, so
+# github.com/Holmes-99/dicom-viewer/releases/latest/download/<name> always gets the newest.
+appId: org.holmes99.raybit
+productName: Raybit
+copyright: Free software. Not a medical device.
+directories:
+  output: release
+  buildResources: build
+# the viewer is already bundled by Vite into dist/; the shell needs only Electron and Node
+files:
+  - dist/**/*
+  - electron/**/*
+  - package.json
+asar: true
+electronLanguages: [en-US]
+fileAssociations:
+  - ext: dcm
+    name: DICOM image
+    description: DICOM medical image
+    role: Viewer
+    mimeType: application/dicom
+  - ext: dicom
+    name: DICOM image
+    role: Viewer
+    mimeType: application/dicom
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  # unsigned for now; SignPath Foundation signing is applied for (README: Code signing policy)
+  signAndEditExecutable: true
+nsis:
+  oneClick: true
+  perMachine: false          # per user: no admin rights needed
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  deleteAppDataOnUninstall: true
+  differentialPackage: false # that is for auto-updates, which this app never does
+  artifactName: Raybit-Setup.${ext}
+  shortcutName: Raybit
+portable:
+  artifactName: Raybit-Portable.${ext}
+
+mac:
+  target:
+    - target: dmg
+      arch: [universal]
+  category: public.app-category.medical
+  # ad-hoc signature ("-"): free, needs no Apple account, and keeps macOS from calling a downloaded copy
+  # "damaged". Macs still ask once (Privacy & Security → Open Anyway) until a Developer ID signs and notarizes it.
+  identity: '-'
+  # the hardened runtime only matters for notarization, and with an ad-hoc signature it can refuse to load Electron's own framework
+  hardenedRuntime: false
+dmg:
+  artifactName: Raybit-Mac.${ext}
+  title: Raybit
+  writeUpdateInfo: false # no auto-updates
+
+# fully offline: no update feed, no publishing from the build
+publish: null

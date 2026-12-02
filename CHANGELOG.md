@@ -1,0 +1,29 @@
+# Changelog
+
+## 0.2.4 (2026-12-02)
+
+- The flat app icon: a bunny inside a glowing X-ray-blue CT scanner on its stand.
+- A desktop test now puts its test disc in all at once, so it never sees half a disc.
+
+## 0.2.2 (2026-12-02)
+
+- New app icon.
+- The web version: the same viewer in the browser, on GitHub Pages.
+
+## 0.2.1 (2026-12-02)
+
+- Electron 45.6.0, with the latest browser security fixes, plus security fixes in the build tools.
+- The Mac app is signed ad hoc, so a downloaded copy is no longer called "damaged". The first-open steps now go through Privacy & Security.
+
+## 0.2.0 (2026-12-02)
+
+The first release.
+
+- Open patient CDs and DVDs (a disc in the drive opens by itself), folders, files and ZIP archives, including password-protected ZIPs.
+- Scroll, window/level with CT presets, zoom, pan, rotate, flip and invert.
+- Measure lengths, angles, Cobb angles, ellipses and rectangles, and calibrate lengths.
+- Up to 25 series side by side, with sync and reference lines.
+- Cine, the full DICOM tag list, and JPEG, PNG and BMP export.
+- Export → Prepare disc folder: a study with a DICOMDIR and a copy of the viewer, ready to burn.
+- Compressed images: JPEG, JPEG Lossless, JPEG-LS, JPEG 2000, HTJ2K, RLE and Deflate.
+- Windows installer, Windows portable version and Mac app. Fully offline.
