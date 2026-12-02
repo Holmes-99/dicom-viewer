@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Raybit (xray): a bunny inside a lit scanner ring, on its stand. No background. -->
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E4C86"/><stop offset="1" stop-color="#0A1B36"/></linearGradient>
+    <linearGradient id="stand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A4277"/><stop offset="1" stop-color="#0A1B36"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FA8E8" stop-opacity=".9"/><stop offset=".45" stop-color="#5FA8E8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="bore" cx="512" cy="470" r="234" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1D6FA3"/><stop offset=".75" stop-color="#06142A"/><stop offset="1" stop-color="#06142A"/></radialGradient>
+    <linearGradient id="couch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE3F5"/><stop offset="1" stop-color="#6F8FB5"/></linearGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#D7F3FF"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="soft" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="14"/></filter>
+    <mask id="gap" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <path d="M450.6 614 L573.4 614 L668.6 828 L355.4 828 Z" fill="#000" stroke="#000" stroke-width="84" stroke-linejoin="round"/>
+    </mask>
+    <mask id="nohead" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><circle cx="512" cy="470" r="132" fill="#000"/></mask>
+    <clipPath id="borec2"><circle cx="512" cy="470" r="256"/></clipPath>
+    <clipPath id="borec"><circle cx="512" cy="470" r="234"/></clipPath>
+  </defs>
+
+  <!-- soft contact shadow -->
+  <ellipse cx="512" cy="860" rx="210" ry="18" fill="#000" opacity=".28" filter="url(#shadow)"/>
+
+  <rect x="312" y="744" width="400" height="96" rx="34" fill="url(#stand)"/><rect x="336" y="748" width="352" height="6" rx="3" fill="#5FA8E8" opacity=".5"/>
+  <g >
+    <!-- gantry -->
+    <circle cx="512" cy="470" r="330" fill="url(#ring)"/>
+    <circle cx="512" cy="470" r="325" fill="none" stroke="url(#edge)" stroke-width="8"/>
+    <!-- lit rim of the bore -->
+    <circle cx="512" cy="470" r="245.0" fill="none" stroke="#7FE3FF" stroke-width="40" opacity=".35" filter="url(#glow)"/>
+    <circle cx="512" cy="470" r="245.0" fill="none" stroke="#7FE3FF" stroke-width="22"/>
+    <!-- the bore, with slice circles and the light behind the bunny -->
+    <circle cx="512" cy="470" r="234" fill="url(#bore)"/>
+    <g clip-path="url(#borec)">
+      
+      <circle cx="512" cy="460" r="168" fill="#5CD6FF" opacity=".45" filter="url(#glow)"/>
+    </g>
+  </g>
+
+  <!-- bunny -->
+  <g>
+    <g fill="#5CD6FF" opacity=".55" filter="url(#glow)">
+      <circle cx="512" cy="470" r="118"/><path d="M502.2 389.0 C491.4 350.0 488.0 302.9 467.6 257.3 C443.2 202.4 415.2 182.5 389.2 194.1 C363.1 205.7 359.2 239.9 383.6 294.7 C403.9 340.4 436.6 374.4 458.3 408.5 Z"/><path d="M565.7 408.5 C587.4 374.4 620.1 340.4 640.4 294.7 C664.8 239.9 660.9 205.7 634.8 194.1 C608.8 182.5 580.8 202.4 556.4 257.3 C536.0 302.9 532.6 350.0 521.8 389.0 Z"/>
+    </g>
+    <g fill="url(#fur)">
+      <circle cx="512" cy="470" r="118"/><path d="M502.2 389.0 C491.4 350.0 488.0 302.9 467.6 257.3 C443.2 202.4 415.2 182.5 389.2 194.1 C363.1 205.7 359.2 239.9 383.6 294.7 C403.9 340.4 436.6 374.4 458.3 408.5 Z"/><path d="M565.7 408.5 C587.4 374.4 620.1 340.4 640.4 294.7 C664.8 239.9 660.9 205.7 634.8 194.1 C608.8 182.5 580.8 202.4 556.4 257.3 C536.0 302.9 532.6 350.0 521.8 389.0 Z"/>
+    </g>
+    <g fill="#5CD6FF" opacity=".22" ><path d="M461.2 346.0 C450.4 307.0 468.1 297.7 447.8 252.1 C423.4 197.3 412.7 201.2 395.7 208.7 C378.7 216.3 368.6 221.7 393.0 276.5 C413.3 322.1 432.1 315.1 453.8 349.2 Z"/><path d="M570.2 349.2 C591.9 315.1 610.7 322.1 631.0 276.5 C655.4 221.7 645.3 216.3 628.3 208.7 C611.3 201.2 600.6 197.3 576.2 252.1 C555.9 297.7 573.6 307.0 562.8 346.0 Z"/></g>
+  </g>
+  <g clip-path="url(#borec)"></g>
+  
+  <g clip-path="url(#borec)"><rect x="278" y="608" width="468" height="34" fill="#000" opacity=".35" filter="url(#soft)"/></g>
+  <g clip-path="url(#borec2)"><rect x="268" y="574" width="488" height="34" rx="10" fill="url(#couch)"/><rect x="268" y="574" width="488" height="6" rx="3" fill="#fff" opacity=".55"/></g>
+
+  <!-- stand -->
+  <path display="none" d="M450.6 614 L573.4 614 L668.6 828 L355.4 828 Z" fill="url(#stand)" stroke="url(#stand)" stroke-width="32" stroke-linejoin="round"/>
+  <path display="none" d="M454.6 602 L569.4 602" stroke="#5FA8E8" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+</svg>

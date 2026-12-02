@@ -2,7 +2,10 @@
 //   npm run icons
 // build/icon.png (1024) -> electron-builder makes the Windows .ico and the Mac .icns from it.
 // electron/icon.png (256) -> the window icon (title bar, taskbar) when running unpackaged.
-// public/favicon.svg -> the same SVG, for the page.
+// public/favicon.svg -> build/icon-small.svg: the same icon without the finest lines, for the tab and the toolbar.
+// The SVGs themselves come from build/icon.py:
+//   python build/icon.py xray couch laser > build/icon.svg
+//   python build/icon.py xray couch small > build/icon-small.svg
 import { chromium } from '@playwright/test'
 import { copyFileSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -18,7 +21,7 @@ try {
     await page.close()
     console.log(`wrote ${out}`)
   }
-  copyFileSync(join(APP, 'build', 'icon.svg'), join(APP, 'public', 'favicon.svg'))
+  copyFileSync(join(APP, 'build', 'icon-small.svg'), join(APP, 'public', 'favicon.svg'))
   console.log('wrote public/favicon.svg')
 } finally {
   await browser.close()

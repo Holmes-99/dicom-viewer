@@ -120,6 +120,11 @@ The demo study now also has a coronal series (series 5, 48 slices, same frame of
 - Mac: the app is now ad-hoc signed (`identity: '-'`), and the build checks the signature of the app and of the copy inside the dmg. First-open steps changed to Privacy & Security → Open Anyway, because macOS 15 dropped right-click → Open.
 - Results: 54 of 54 browser tests and 10 of 10 desktop checks pass.
 
+## 2026-12-02: web version and new icon
+
+- Web version on GitHub Pages (holmes-99.github.io/dicom-viewer), built by `.github/workflows/pages.yml` on every app change on main, with the demo study. Checked live: the demo opens with no console errors.
+- New icon: a bunny on the couch of a glowing X-ray-blue CT scanner, no background. Built from a Figma Make concept, rebuilt on a grid in `app/build/icon.py`; a small version (no slice lines or laser) is the favicon. Checked in the toolbar and start screen.
+
 ## Next
 
 1. Try a real patient CD in a real drive (Windows and Mac).

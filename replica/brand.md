@@ -45,10 +45,12 @@ Before spending money on the name (domain, signing certificate in that name), ha
 
 ## Mascot and icon
 
-- **The idea:** a friendly white bunny peeking out of a dark viewing screen, with a soft violet glow like a lit film. Cute for patients, calm for doctors.
-- **Mark type:** symbol (the bunny tile) plus the wordmark "Raybit" in the system font.
-- **Must work at 16 px:** the silhouette alone (two ears and a round head) has to read; details (eyes, nose, glow) can disappear.
-- **Deliverables:** `app/build/icon.svg` (master), `app/build/icon.png` 1024×1024 (made from the SVG by `npm run icons`; electron-builder turns it into the Windows .ico and Mac .icns), `app/public/favicon.svg`.
+- **The idea:** a CT scanner seen from the front, with a white bunny lying on the patient couch, its head and ears showing in the lit opening. The scanning laser crosses the opening. Started from a Figma Make concept (scanner ring with the bunny inside), rebuilt on a grid.
+- **Construction:** one centre for the gantry, the lit rim, the opening and the head; the couch runs across the opening; the gantry sits on a rounded base. No background: the PNG is see-through around the scanner.
+- **Icon palette (X-ray blue):** gantry `#1E4C86` → `#0A1B36`, lit rim `#7FE3FF`, glow `#5CD6FF`, laser `#4DF0FF`, bunny white to `#D7F3FF`, couch `#CFE3F5` → `#6F8FB5`.
+- **Mark type:** symbol (the scanner) plus the wordmark "Raybit" in the system font.
+- **Small sizes:** `app/build/icon-small.svg` drops the slice circles and the laser, for the browser tab and the toolbar.
+- **Deliverables:** `app/build/icon.py` (generator), `app/build/icon.svg` (master), `app/build/icon-small.svg`, `app/build/icon.png` 1024×1024 and `app/electron/icon.png` 256×256 (made by `npm run icons`; electron-builder turns icon.png into the Windows .ico and Mac .icns), `app/public/favicon.svg` (the small version).
 - **Must not resemble the original's mark.** The original uses an ant mascot. No insects, no ant-like shapes, no antennae.
 
 ## Palette
