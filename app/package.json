@@ -4,7 +4,7 @@
   "description": "Raybit: a free, offline DICOM viewer for Windows and Mac",
   "author": "Holmes-99",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -36,7 +36,7 @@
     "@vitejs/plugin-react": "^6.1.2",
     "@zip.js/zip.js": "^2.25.0",
     "dicom-parser": "^1.8.21",
-    "electron": "^45.4.1",
+    "electron": "^45.6.0",
     "electron-builder": "^26.18.0",
     "events": "^3.3.0",
     "lucide-react": "^1.77.0",
