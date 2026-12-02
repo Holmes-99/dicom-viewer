@@ -1,5 +1,5 @@
 import { test, expect, _electron as electron, type ElectronApplication } from '@playwright/test'
-import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
@@ -25,10 +25,15 @@ async function launch(drives: string[], args: string[] = []) {
   await notice.getByRole('button', { name: 'Continue' }).click()
   return { app, page }
 }
-/** a disc: the demo study under DICOM/, plus a root DICOMDIR (its content does not matter for detection) */
+/** a disc: the demo study under DICOM/, plus a root DICOMDIR (its content does not matter for detection).
+ *  Copied beside the drive first and then moved in with one rename, so the app never sees a half-copied disc
+ *  (a real CD appears all at once). */
 function insertDisc(drive: string) {
-  cpSync(DEMO, join(drive, 'DICOM'), { recursive: true, filter: (s) => !s.endsWith('index.json') })
+  const staging = mkdtempSync(join(tmpdir(), 'viewer-disc-'))
+  cpSync(DEMO, join(staging, 'DICOM'), { recursive: true, filter: (s) => !s.endsWith('index.json') })
+  renameSync(join(staging, 'DICOM'), join(drive, 'DICOM'))
   writeFileSync(join(drive, 'DICOMDIR'), '')
+  rmSync(staging, { recursive: true, force: true })
 }
 const emptyDrive = () => { const d = mkdtempSync(join(tmpdir(), 'viewer-drive-')); mkdirSync(d, { recursive: true }); return d }
 const panel = /Axial 2\.5 mm lung, image 1 of 80/
