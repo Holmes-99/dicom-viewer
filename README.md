@@ -47,6 +47,23 @@ The downloads are not code-signed, so your computer warns you once:
 
 Raybit shows images. It is not a certified medical device. The clinician reading the images is responsible for any diagnosis.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [Holmes-99](https://github.com/Holmes-99)
+- Approvers: [Holmes-99](https://github.com/Holmes-99)
+
+Every Windows release is built by GitHub Actions from the code in this repository, and each one is approved by hand before it is signed.
+
+### Privacy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+## License
+
+Raybit is free and open source under the [MIT License](LICENSE).
+
 ## For developers
 
 The app lives in [app/](app/): Electron, React, TypeScript and Cornerstone3D. Its README covers building and testing. The planning documents live in [replica/](replica/): the feature list, architecture, design tokens, brand, bugs and build log. Publishing a new version means pushing a tag such as `v0.2.0`. GitHub then builds and tests the Windows and Mac versions, and puts the files on the Releases page. Every change to the app on `main` also updates the browser version on GitHub Pages.
