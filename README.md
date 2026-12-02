@@ -16,6 +16,10 @@
   <a href="https://github.com/Holmes-99/dicom-viewer/releases">All versions and release notes</a>
 </p>
 
+## Status
+
+Feature-complete and in everyday use: I built it for my father and brother, and they and some of their doctor colleagues use it. What's left is polish.
+
 ## What it does
 
 - Put in a patient CD or DVD and it opens by itself. You can also open a folder, files or a ZIP archive, or drag them onto the window.
