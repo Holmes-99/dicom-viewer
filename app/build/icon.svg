@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Raybit: a bunny peeking out of a lit viewing screen. Master for every icon size (npm run icons). -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2a7a"/>
+      <stop offset="1" stop-color="#140f2b"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="512" cy="600" r="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#a78bfa" stop-opacity=".75"/>
+      <stop offset=".55" stop-color="#7c5cf0" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#7c5cf0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e6e0ff"/>
+    </linearGradient>
+    <clipPath id="screen"><rect x="0" y="0" width="1024" height="1024" rx="230"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#screen)">
+    <rect width="1024" height="1024" fill="url(#tile)"/>
+    <rect width="1024" height="1024" fill="url(#glow)"/>
+    <!-- faint scan lines: the lit film -->
+    <g stroke="#c4b5fd" stroke-opacity=".10" stroke-width="10">
+      <line x1="0" y1="250" x2="1024" y2="250"/>
+      <line x1="0" y1="330" x2="1024" y2="330"/>
+      <line x1="0" y1="410" x2="1024" y2="410"/>
+    </g>
+
+    <!-- ears -->
+    <g fill="url(#fur)">
+      <ellipse cx="392" cy="330" rx="92" ry="230" transform="rotate(-12 392 330)"/>
+      <ellipse cx="632" cy="330" rx="92" ry="230" transform="rotate(12 632 330)"/>
+    </g>
+    <g fill="#f7b3d9">
+      <ellipse cx="396" cy="350" rx="44" ry="160" transform="rotate(-12 396 350)"/>
+      <ellipse cx="628" cy="350" rx="44" ry="160" transform="rotate(12 628 350)"/>
+    </g>
+
+    <!-- head, peeking up from the bottom edge -->
+    <ellipse cx="512" cy="760" rx="300" ry="270" fill="url(#fur)"/>
+
+    <!-- eyes -->
+    <g fill="#1d1640">
+      <ellipse cx="410" cy="720" rx="44" ry="54"/>
+      <ellipse cx="614" cy="720" rx="44" ry="54"/>
+    </g>
+    <g fill="#ffffff">
+      <circle cx="424" cy="700" r="16"/>
+      <circle cx="628" cy="700" r="16"/>
+    </g>
+    <!-- cheeks -->
+    <g fill="#f7b3d9" fill-opacity=".8">
+      <ellipse cx="332" cy="810" rx="50" ry="30"/>
+      <ellipse cx="692" cy="810" rx="50" ry="30"/>
+    </g>
+    <!-- nose and mouth -->
+    <path d="M488 790 Q512 776 536 790 Q524 812 512 816 Q500 812 488 790Z" fill="#f08cc4"/>
+    <path d="M512 816 Q512 850 482 856 M512 816 Q512 850 542 856" stroke="#1d1640" stroke-width="10" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,0 +1,7 @@
+{
+  "name": "Raybit",
+  "avoid": ["RadiAnt", "Radiant DICOM", "Medixant", "radiantviewer"],
+  "domains": ["radiantviewer.com", "medixant.com"],
+  "colors": ["#5b9bff", "#2f6fe0", "#8ab8ff"],
+  "_colors_note": "the provisional blue accent this clone used before the rebrand; the original's own brand colours were not measured"
+}

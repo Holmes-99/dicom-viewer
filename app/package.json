@@ -1,7 +1,7 @@
 {
-  "name": "dicom-viewer",
-  "productName": "DICOM Viewer",
-  "description": "Free, offline DICOM viewer for Windows and Mac",
+  "name": "raybit",
+  "productName": "Raybit",
+  "description": "Raybit: a free, offline DICOM viewer for Windows and Mac",
   "author": "Holmes-99",
   "private": true,
   "version": "0.1.0",
@@ -17,6 +17,7 @@
     "dist:mac": "node scripts/dist.mjs",
     "test:packaged": "node scripts/test-packaged.mjs",
     "demo": "node scripts/make-phantom.mjs",
+    "icons": "node scripts/make-icons.mjs",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview"
