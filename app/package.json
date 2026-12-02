@@ -4,7 +4,7 @@
   "description": "Raybit: a free, offline DICOM viewer for Windows and Mac",
   "author": "Holmes-99",
   "private": true,
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
