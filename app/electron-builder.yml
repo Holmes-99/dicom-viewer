@@ -50,8 +50,11 @@ mac:
     - target: dmg
       arch: [universal]
   category: public.app-category.medical
-  # unsigned until Holmes-99 decides on an Apple Developer account (deploy.md)
-  identity: null
+  # ad-hoc signature ("-"): free, needs no Apple account, and keeps macOS from calling a downloaded copy
+  # "damaged". Macs still ask once (Privacy & Security → Open Anyway) until a Developer ID signs and notarizes it.
+  identity: '-'
+  # the hardened runtime only matters for notarization, and with an ad-hoc signature it can refuse to load Electron's own framework
+  hardenedRuntime: false
 dmg:
   artifactName: Raybit-Mac.${ext}
   title: Raybit
