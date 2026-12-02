@@ -1,7 +1,7 @@
-# Builds the desktop app on GitHub's machines: the Windows installer + portable exe, and the Mac dmg
-# (a dmg can only be made on a Mac). Runs only when started by hand (Actions → Build → Run workflow)
-# or when a version tag like v0.1.0 is pushed. The files appear under the run's "Artifacts".
-# Nothing is published or uploaded anywhere else.
+# Builds Raybit on GitHub's machines: the Windows installer + portable exe, and the Mac dmg
+# (a dmg can only be made on a Mac). Started by hand (Actions → Build → Run workflow): the files appear
+# under the run's "Artifacts" only. A pushed version tag like v0.2.0 also publishes them on the
+# repository's Releases page, with the notes in .github/release-notes.md.
 name: Build
 
 on:
@@ -53,3 +53,24 @@ jobs:
           name: ${{ matrix.os }}-build
           path: ${{ matrix.files }}
           if-no-files-found: error
+
+  release:
+    # only for a version tag, and only once both builds and their tests passed
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          ls -l out
+          gh release create "$TAG" out/Raybit-Setup.exe out/Raybit-Portable.exe out/Raybit-Mac.dmg             --title "Raybit $TAG" --notes-file .github/release-notes.md --latest

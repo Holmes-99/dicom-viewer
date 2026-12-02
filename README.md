@@ -1,14 +1,44 @@
-# DICOM Viewer
+<p align="center">
+  <img src="app/build/icon.png" alt="Raybit icon: a white bunny on a violet screen" width="128" height="128">
+</p>
 
-A free, offline desktop viewer for medical images (CT, MR, X-ray, ultrasound, PET), built for doctors and medical staff.
+<h1 align="center">Raybit</h1>
 
-> Not a certified medical device. It displays images; the clinician is responsible for any diagnosis.
+<p align="center">A free DICOM viewer for CT, MRI and X-ray images. Windows and Mac. Works offline.</p>
 
-## Layout
+<p align="center">
+  <a href="https://github.com/Holmes-99/dicom-viewer/releases/latest/download/Raybit-Setup.exe"><b>Download for Windows</b></a>
+  ·
+  <a href="https://github.com/Holmes-99/dicom-viewer/releases/latest/download/Raybit-Portable.exe">Windows portable</a>
+  ·
+  <a href="https://github.com/Holmes-99/dicom-viewer/releases/latest/download/Raybit-Mac.dmg"><b>Download for Mac</b></a>
+  <br>
+  <a href="https://github.com/Holmes-99/dicom-viewer/releases">All versions and release notes</a>
+</p>
 
-- `app/`: the UI (React + TypeScript + Vite + Tailwind). Run it with `npm install` and then `npm run dev` inside `app/`.
-- `replica/`: planning docs: feature map (`recon.md`, `features.csv`), architecture and database schema (`architecture.md`, `schema.sql`), and the design system (`design/`).
+## What it does
 
-## Status
+- Put in a patient CD or DVD and it opens by itself. You can also open a folder, files or a ZIP archive, or drag them onto the window.
+- Scroll through slices, window/level with CT presets, zoom, pan, rotate, flip and invert.
+- Measure lengths, angles, Cobb angles, ellipses and rectangles, and calibrate lengths.
+- Show up to 25 series side by side, with auto sync and reference lines.
+- Play cine loops, read every DICOM tag, and export JPEG, PNG or BMP images.
+- Make a patient disc folder that has a DICOMDIR and a copy of the viewer.
+- Reads compressed images too: JPEG, JPEG Lossless, JPEG-LS, JPEG 2000, HTJ2K, RLE and Deflate.
 
-The design system and UI primitives are done. The viewer core (opening DICOM files, the image viewport) is in progress.
+It never connects to the internet. Your images stay on your computer.
+
+## First start
+
+The downloads are not code-signed yet, so your computer warns you once:
+
+- **Windows:** "Windows protected your PC". Click **More info**, then **Run anyway**.
+- **Mac:** right-click Raybit in Applications, choose **Open**, then **Open**.
+
+## Not a medical device
+
+Raybit shows images. It is not a certified medical device. The clinician reading the images is responsible for any diagnosis.
+
+## For developers
+
+The app lives in [app/](app/): Electron, React, TypeScript and Cornerstone3D. Its README covers building and testing. The planning documents live in [replica/](replica/): the feature list, architecture, design tokens, brand, bugs and build log. Publishing a new version means pushing a tag such as `v0.2.0`. GitHub then builds and tests the Windows and Mac versions, and puts the files on the Releases page.

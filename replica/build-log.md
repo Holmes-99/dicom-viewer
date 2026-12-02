@@ -107,7 +107,14 @@ The demo study now also has a coronal series (series 5, 48 slices, same frame of
 - The frame-rate slider's handle had no accessible name (the label was on its container); fixed.
 - Results: 54 of 54 browser tests and 7 of 7 desktop checks pass.
 
+## 2026-12-02: Raybit, CD auto-open, Releases
+
+- **Brand.** The app is now **Raybit** (see `replica/brand.md`): a bunny icon (`app/build/icon.svg`, `npm run icons`), a violet accent (contrast check: 0 failures), the logo at the top-left of the toolbar (opens About), and on the start screen. The sweep is clean.
+- **CD auto-open (D05, `e2e-desktop/d05-drive.spec.ts`).** The desktop shell looks at every drive every 2.5 s for a DICOMDIR or a DICOM folder at its root. With nothing open, a disc opens by itself (also when it was already in the drive at launch). With a study open, a message offers "Open disc". Open → "Open disc in E:" lists each disc. Not yet tried with a real CD drive.
+- **Releases.** Installers have stable names (`Raybit-Setup.exe`, `Raybit-Portable.exe`, `Raybit-Mac.dmg`). Pushing a `v*` tag builds, tests and publishes them on the GitHub Releases page with `.github/release-notes.md`. The README links to `releases/latest/download/…`.
+- Results: 54 of 54 browser tests and 10 of 10 desktop checks pass.
+
 ## Next
 
-1. `/replica-brand`: name, icon and colours, which also gives the disc its own logo.
+1. Try a real patient CD in a real drive (Windows and Mac).
 2. Should-haves, in build order (MPR, archive, more measurement tools).
