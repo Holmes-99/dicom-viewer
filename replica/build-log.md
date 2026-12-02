@@ -123,7 +123,7 @@ The demo study now also has a coronal series (series 5, 48 slices, same frame of
 ## 2026-12-02: web version and new icon
 
 - Web version on GitHub Pages (holmes-99.github.io/dicom-viewer), built by `.github/workflows/pages.yml` on every app change on main, with the demo study. Checked live: the demo opens with no console errors.
-- New icon: a bunny on the couch of a glowing X-ray-blue CT scanner, no background. Built from a Figma Make concept, rebuilt on a grid in `app/build/icon.py`; a small version (no slice lines or laser) is the favicon. Checked in the toolbar and start screen.
+- New icon: a bunny inside a glowing X-ray-blue CT scanner on its stand, flat style, no background (v0.2.2 briefly shipped a 3D couch version; v0.2.3 has the flat one). Built from a Figma Make concept, rebuilt on a grid in `app/build/icon.py`; a small version (no slice lines or laser) is the favicon. Checked in the toolbar and start screen.
 
 ## Next
 

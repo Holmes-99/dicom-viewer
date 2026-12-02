@@ -1,5 +1,5 @@
-# Raybit icon generator. The app icon is: python build/icon.py xray couch laser
-# (and the small one: python build/icon.py xray couch small). Then: npm run icons.
+# Raybit icon generator. The app icon is: python build/icon.py xray laser
+# (and the small one: python build/icon.py xray small). Then: npm run icons.
 # Raybit icon, richer version. Same grid as before (one centre, one band width, one gap),
 # no tile: the scanner ring is the silhouette, the PNG is see-through around it.
 import math, sys, json

@@ -21,10 +21,10 @@
   </defs>
 
   <!-- soft contact shadow -->
-  <ellipse cx="512" cy="860" rx="210" ry="18" fill="#000" opacity=".28" filter="url(#shadow)"/>
+  <ellipse cx="512" cy="850" rx="177" ry="18" fill="#000" opacity=".28" filter="url(#shadow)"/>
 
-  <rect x="312" y="744" width="400" height="96" rx="34" fill="url(#stand)"/><rect x="336" y="748" width="352" height="6" rx="3" fill="#5FA8E8" opacity=".5"/>
-  <g >
+  
+  <g mask="url(#gap)">
     <!-- gantry -->
     <circle cx="512" cy="470" r="330" fill="url(#ring)"/>
     <circle cx="512" cy="470" r="325" fill="none" stroke="url(#edge)" stroke-width="8"/>
@@ -51,10 +51,10 @@
   </g>
   <g clip-path="url(#borec)"></g>
   
-  <g clip-path="url(#borec)"><rect x="278" y="608" width="468" height="34" fill="#000" opacity=".35" filter="url(#soft)"/></g>
-  <g clip-path="url(#borec2)"><rect x="268" y="574" width="488" height="34" rx="10" fill="url(#couch)"/><rect x="268" y="574" width="488" height="6" rx="3" fill="#fff" opacity=".55"/></g>
+  <g clip-path="url(#borec)"></g>
+  <g clip-path="url(#borec2)"></g>
 
   <!-- stand -->
-  <path display="none" d="M450.6 614 L573.4 614 L668.6 828 L355.4 828 Z" fill="url(#stand)" stroke="url(#stand)" stroke-width="32" stroke-linejoin="round"/>
-  <path display="none" d="M454.6 602 L569.4 602" stroke="#5FA8E8" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
+  <path display="inline" d="M450.6 614 L573.4 614 L668.6 828 L355.4 828 Z" fill="url(#stand)" stroke="url(#stand)" stroke-width="32" stroke-linejoin="round"/>
+  <path display="inline" d="M454.6 602 L569.4 602" stroke="#5FA8E8" stroke-opacity=".7" stroke-width="6" stroke-linecap="round"/>
 </svg>

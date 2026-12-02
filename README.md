@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="app/build/icon.png" alt="Raybit icon: a white bunny on the couch of a glowing blue CT scanner" width="128" height="128">
+  <img src="app/build/icon.png" alt="Raybit icon: a white bunny inside a glowing blue CT scanner" width="128" height="128">
 </p>
 
 <h1 align="center">Raybit</h1>
