@@ -18,7 +18,7 @@
 
 ## Status
 
-Feature-complete and in everyday use: I built it for my father and brother, and they and some of their doctor colleagues use it. What's left is polish.
+Feature-complete and in everyday use: I built it for my father and brother, and they and some of their doctor colleagues use it.
 
 ## What it does
 
@@ -34,7 +34,7 @@ It never connects to the internet. Your images stay on your computer.
 
 ## First start
 
-The downloads are not code-signed yet, so your computer warns you once:
+The downloads are not code-signed, so your computer warns you once:
 
 - **Windows:** "Windows protected your PC". Click **More info**, then **Run anyway**.
 - **Mac:** right-click Raybit in Applications, choose **Open**, then **Open**.
