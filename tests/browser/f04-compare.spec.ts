@@ -20,7 +20,7 @@ test.describe('F04 compare series', () => {
     await expect(panel(page, 0)).toHaveAccessibleName(/image 13 of 80/)
     await expect(panel(page, 1)).toHaveAccessibleName(/image 13 of 80/)
     expect(await zOf(panel(page, 1))).toBe(await zOf(panel(page, 0)))
-    await page.screenshot({ path: join(import.meta.dirname, '..', '..', 'docs', 'images', 'S02-sync.png') })
+    await page.screenshot({ path: join(import.meta.dirname, '.results', 'screens', 'S02-sync.png') })
   })
 
   test('F04-H3 reference line follows the coronal slice', async ({ page }) => {
@@ -76,5 +76,25 @@ test.describe('F04 compare series', () => {
     await press(page, 'ArrowDown')
     await expect.poll(async () => (await imageOf(panel(page, 0)))!.index).toBe(2)
     await expect(panel(page, 1)).toHaveAccessibleName(/Other patient axial, image 1 of 2/)
+  })
+})
+
+// Tilted sagittal, coronal and axial series of different sizes, like a knee MRI (fixtures.ts).
+test.describe('F04 compare tilted MRI-style series', () => {
+  const zoomOf = (p: import('@playwright/test').Locator) => p.locator('xpath=..').getByText(/^Zoom \d+%$/)
+
+  test('F04-E6 sync leaves panels cut another way alone, and every panel stays fitted', async ({ page }) => {
+    await page.goto('/')
+    await openFiles(page, FILES.tilted)
+    await expect(panel(page, 0)).toHaveAccessibleName(/image 1 of 6/, { timeout: 30_000 })
+    await setLayout(page, 2, 2)
+    await showSeries(page, 0, 'Tilted sagittal')
+    await showSeries(page, 1, 'Tilted coronal')
+    await showSeries(page, 2, 'Tilted axial')
+    await showSeries(page, 3, 'Tilted T1')
+    // scrolling with sync on moves the other panels too, which must not throw their view off
+    await panel(page, 0).click()
+    for (let i = 0; i < 4; i++) await press(page, 'ArrowDown')
+    for (let i = 0; i < 4; i++) await expect(zoomOf(panel(page, i)), `panel ${i + 1}`).toHaveText('Zoom 100%')
   })
 })

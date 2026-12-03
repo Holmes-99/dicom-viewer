@@ -89,6 +89,7 @@ test.describe('F02 adjust the image', () => {
     await page.getByRole('menuitemcheckbox', { name: 'Hide patient data' }).click()
     await expect(page.getByText('PHANTOM DEMO')).toBeHidden()
     await expect(page.getByText('Patient data hidden')).toBeVisible()
+    await expect(page.getByText(/2026-11-02 09:14/), 'the scan date can identify a patient too').toBeHidden()
   })
 
   test('F02-E3 cine on a single image', async ({ page }) => {

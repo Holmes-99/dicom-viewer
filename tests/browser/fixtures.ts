@@ -52,6 +52,8 @@ export type ImageSpec = {
   ts?: TS; patientName: string; patientId: string; charset?: string
   studyUid: string; seriesUid: string; forUid: string; seriesNumber: number; seriesDesc: string
   instance: number; z: number; frames?: number; size?: number
+  /** a tilted slice (MRI style): its orientation, its corner position and the pixel size in mm */
+  orientation?: number[]; position?: number[]; spacing?: number
 }
 
 /** A small CT image: a bright disc on a dark background, so inversion and rendering can be checked. */
@@ -80,10 +82,11 @@ export function dicom(s: ImageSpec): Uint8Array {
     [0x0010, 0x0010, 'PN', s.patientName], [0x0010, 0x0020, 'LO', s.patientId],
     [0x0020, 0x000d, 'UI', s.studyUid], [0x0020, 0x000e, 'UI', s.seriesUid],
     [0x0020, 0x0011, 'IS', String(s.seriesNumber)], [0x0020, 0x0013, 'IS', String(s.instance)],
-    [0x0020, 0x0032, 'DS', `-40\\-40\\${s.z}`], [0x0020, 0x0037, 'DS', '1\\0\\0\\0\\1\\0'], [0x0020, 0x0052, 'UI', s.forUid],
+    [0x0020, 0x0032, 'DS', (s.position ?? [-40, -40, s.z]).map((v) => +v.toFixed(3)).join('\\')],
+    [0x0020, 0x0037, 'DS', (s.orientation ?? [1, 0, 0, 0, 1, 0]).map((v) => +v.toFixed(6)).join('\\')], [0x0020, 0x0052, 'UI', s.forUid],
     ...(frames > 1 ? [[0x0028, 0x0008, 'IS', String(frames)] as El] : []),
     [0x0028, 0x0002, 'US', 1], [0x0028, 0x0004, 'CS', 'MONOCHROME2'], [0x0028, 0x0010, 'US', N], [0x0028, 0x0011, 'US', N],
-    [0x0028, 0x0030, 'DS', '1.25\\1.25'], [0x0028, 0x0100, 'US', 16], [0x0028, 0x0101, 'US', 16], [0x0028, 0x0102, 'US', 15], [0x0028, 0x0103, 'US', 1],
+    [0x0028, 0x0030, 'DS', `${s.spacing ?? 1.25}\\${s.spacing ?? 1.25}`], [0x0028, 0x0100, 'US', 16], [0x0028, 0x0101, 'US', 16], [0x0028, 0x0102, 'US', 15], [0x0028, 0x0103, 'US', 1],
     [0x0028, 0x1050, 'DS', '40'], [0x0028, 0x1051, 'DS', '400'], [0x0028, 0x1052, 'DS', '-1024'], [0x0028, 0x1053, 'DS', '1'],
     [0x7fe0, 0x0010, 'OW', px],
   ]
@@ -98,7 +101,7 @@ export const LONG_NAME = 'Ångström-Müller^Zoë-Élodie Façade 😀 Ñandú �
 export const FILES = {
   other1: 'other_patient_1.dcm', other2: 'other_patient_2.dcm',
   implicit: 'implicit_vr.dcm', bigEndian: 'big_endian.dcm', multiframe: 'multiframe.dcm',
-  damaged: 'damaged.dcm', text: 'notes.txt', plainZip: 'study.zip', aesZip: 'locked.zip', dicomdir: 'DICOMDIR',
+  damaged: 'damaged.dcm', tilted: Array.from({ length: 24 }, (_, i) => `tilted_${Math.floor(i / 6)}_${i % 6}.dcm`), text: 'notes.txt', plainZip: 'study.zip', aesZip: 'locked.zip', dicomdir: 'DICOMDIR',
 }
 export const ZIP_PASSWORD = 'e2e-only-password'
 
@@ -130,6 +133,22 @@ export async function buildFixtures() {
   }
   await zip(FILES.plainZip)
   await zip(FILES.aesZip, ZIP_PASSWORD)
+  // a knee-MRI-like study: tilted sagittal, coronal and axial series of different sizes, crossing at the origin
+  const tilt = { patientName: 'SYNTH^TILTED', patientId: 'E2E-0004', studyUid: uid('st'), forUid: uid('for') }
+  const cut = (row: number[], col: number[], size: number, spacing: number, desc: string, number: number) => {
+    const normal = [row[1] * col[2] - row[2] * col[1], row[2] * col[0] - row[0] * col[2], row[0] * col[1] - row[1] * col[0]]
+    const half = (size * spacing) / 2, seriesUid = uid('se')
+    return Array.from({ length: 6 }, (_, k) => dicom({
+      ...tilt, seriesUid, seriesNumber: number, seriesDesc: desc, instance: k + 1, z: 0, size, spacing,
+      orientation: [...row, ...col],
+      position: [0, 1, 2].map((a) => -half * (row[a] + col[a]) + (k - 2.5) * 4 * normal[a]),
+    }))
+  }
+  const sag = cut([-0.3, 0.954, 0], [0, 0, -1], 96, 0.5, 'Tilted sagittal', 3)
+  const cor = cut([0.954, 0.3, 0], [0, 0, -1], 64, 1, 'Tilted coronal', 6)
+  const tra = cut([0.954, 0.3, 0], [-0.3, 0.954, 0], 80, 0.8, 'Tilted axial', 8)
+  const sag2 = cut([-0.3, 0.954, 0], [0, 0, -1], 128, 0.4, 'Tilted T1 sag', 4)
+  ;[...sag, ...cor, ...tra, ...sag2].forEach((data, i) => writeFileSync(join(FIX, FILES.tilted[i]), data))
   for (const [name, data] of await buildCodecFixtures()) writeFileSync(join(FIX, name), data)
   // a disc index on its own, pointing at one image
   const ds = dicomParser.parseDicom(other1, { untilTag: 'x7fe00010' })

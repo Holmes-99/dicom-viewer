@@ -103,12 +103,16 @@ export function setSyncedViewports(sourceId: string | null, ids: string[]) {
   const targets = ids.filter((id) => id !== sourceId)
   if (!src || !targets.length) return
   const follow = () => {
-    const pos = plane(src.getCurrentImageId())?.imagePositionPatient
+    const srcPlane = plane(src.getCurrentImageId())
+    const pos = srcPlane?.imagePositionPatient
     if (!pos) return
     for (const id of targets) {
       const t = stackViewport(id)
       const list = t?.getImageIds() ?? []
       if (!t || !list.length) continue
+      // only slices cut the same way follow each other: a coronal panel has no "same slice" as a sagittal one
+      // (reference lines show where they cross instead)
+      if (!sameDirection(srcPlane, plane(list[0]))) continue
       let best = -1, bestD = Infinity
       list.forEach((imageId, i) => {
         const p = plane(imageId)?.imagePositionPatient
@@ -124,8 +128,19 @@ export function setSyncedViewports(sourceId: string | null, ids: string[]) {
   follow()
   unsync = () => el.removeEventListener(Enums.Events.STACK_NEW_IMAGE, follow)
 }
+type Plane = { imagePositionPatient?: number[]; imageOrientationPatient?: number[] }
 const plane = (imageId: string | undefined) =>
-  imageId ? (metaData.get('imagePlaneModule', imageId) as { imagePositionPatient?: number[] } | undefined) : undefined
+  imageId ? (metaData.get('imagePlaneModule', imageId) as Plane | undefined) : undefined
+
+/** Whether two images are cut the same way (their slice normals within about 25°). Unknown counts as the same. */
+function sameDirection(a: Plane | undefined, b: Plane | undefined) {
+  const n = (o: number[] | undefined) => o?.length === 6
+    ? [o[1] * o[5] - o[2] * o[4], o[2] * o[3] - o[0] * o[5], o[0] * o[4] - o[1] * o[3]]
+    : null
+  const na = n(a?.imageOrientationPatient), nb = n(b?.imageOrientationPatient)
+  if (!na || !nb) return true
+  return Math.abs(na[0] * nb[0] + na[1] * nb[1] + na[2] * nb[2]) > 0.9
+}
 
 /** Draws the active panel's plane as a line on every other panel that cuts it (null switches them off). */
 export function setReferenceSource(viewportId: string | null) {

@@ -57,7 +57,9 @@ export function StackPanel({
     if (!series) { setState('empty'); setOv(null); return }
     setState('loading')
     v.setStack(series.imageIds, 0)
-      .then(() => { if (!cancelled) { v.render(); setState('rendered') } })
+      // a new series always starts fitted to the panel: Cornerstone keeps the previous series' camera, which for
+      // a series with another size or orientation (sagittal → coronal MRI) points far away from the image
+      .then(() => { if (!cancelled) { v.resetCamera(); v.render(); setState('rendered') } })
       .catch((e: unknown) => {
         if (cancelled) return
         console.error('[viewer] could not show series', series.seriesUid, e)
@@ -127,7 +129,8 @@ export function StackPanel({
           </div>
           <div className={cx(corner, 'right-1.5 top-1 items-end text-right')}>
             <span>{study?.description}</span>
-            <span>{[fmtDate(study?.date ?? ''), fmtTime(study?.time ?? '')].filter(Boolean).join(' ')}</span>
+            {/* the scan date can identify a patient too, so it hides with the name */}
+            {!hidePatient && <span>{[fmtDate(study?.date ?? ''), fmtTime(study?.time ?? '')].filter(Boolean).join(' ')}</span>}
             <span>{[series?.number != null && `Se ${series.number}`, series?.description].filter(Boolean).join(' · ')}</span>
           </div>
           <div className={cx(corner, 'bottom-1 left-1.5')}>
