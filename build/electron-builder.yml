@@ -2,10 +2,8 @@
 # Icons come from build/icon.png (npm run icons). File names carry no version, so
 # github.com/Holmes-99/dicom-viewer/releases/latest/download/<name> always gets the newest.
 appId: org.holmes99.raybit
-# the full name is what people search for in the Start menu and Spotlight ("dicom", "viewer");
-# the program file keeps the short name, so patient discs, autorun.inf and settings stay the same
+# the full name is what people search for in the Start menu and Spotlight ("dicom", "viewer")
 productName: Raybit DICOM Viewer
-executableName: Raybit
 copyright: Free software. Not a medical device.
 directories:
   output: release
@@ -29,6 +27,9 @@ fileAssociations:
     mimeType: application/dicom
 
 win:
+  # Raybit.exe keeps the short name, so patient discs and their autorun.inf stay the same
+  # (on a Mac the same setting would also rename the app itself, which Spotlight searches)
+  executableName: Raybit
   target:
     - target: nsis
       arch: [x64]
