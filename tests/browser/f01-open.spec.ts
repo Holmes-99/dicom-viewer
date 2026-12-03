@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { test, expect, axe, openDemo, openFiles, panel, panels, press, imageOf } from './helpers'
 import { FILES, LONG_NAME, ZIP_PASSWORD } from './fixtures'
 
-const SHOTS = join(import.meta.dirname, '..', '..', 'docs', 'images')
+const SHOTS = join(import.meta.dirname, '.results', 'screens')
 
 test.describe('F01 first run', () => {
   test.use({ acceptNotice: false })

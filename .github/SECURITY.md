@@ -18,4 +18,4 @@ Only the latest release gets fixes.
 - The viewer page runs sandboxed with no file system access. It can read only files the user opened.
 - Images are decoded in WASM, and damaged files are skipped instead of stopping the app.
 
-[docs/architecture.md](docs/architecture.md) has the details.
+[docs/architecture.md](../docs/architecture.md) has the details.

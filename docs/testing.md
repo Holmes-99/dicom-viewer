@@ -6,7 +6,7 @@ All tests use Playwright. They use only made-up images: the demo study (`npm run
 
 ```
 npx playwright install chromium
-npx playwright test
+npm test
 ```
 
 These start the dev server and run the viewer in Chromium at 1440×900. Every test fails on a console error, and the screens it opens are scanned for accessibility problems with axe.
@@ -21,7 +21,7 @@ These start the dev server and run the viewer in Chromium at 1440×900. Every te
 | `f04-compare.spec.ts` | layouts, sync between series, reference lines, a second patient never synced |
 | `f11-export.spec.ts` | JPEG, PNG and BMP export, the DICOM tag list |
 
-Some tests save screenshots of the main screens into `docs/images/`.
+Some tests save screenshots of the main screens into `tests/browser/.results/screens/`.
 
 ## Desktop tests
 
@@ -41,4 +41,4 @@ These launch the Electron app itself.
 
 `npm run test:packaged` runs the same desktop tests against the built program in `release/` (after `npm run dist`). GitHub runs it on every release build, on Windows and on Mac.
 
-On a slow computer, run the browser tests one at a time with `npx playwright test --workers=1`.
+On a slow computer, run the browser tests one at a time with `npm test -- --workers=1`.

@@ -10,13 +10,13 @@ const target = process.platform === 'darwin' ? '--mac' : '--win'
 run('npm run build')
 
 if (process.platform !== 'win32' || process.cwd().length < 100) {
-  run(`npx electron-builder ${target}`)
+  run(`npx electron-builder ${target} --config build/electron-builder.yml`)
 } else {
   const letter = 'VWXYZTSRQP'.split('').find((l) => !existsSync(`${l}:\\`))
   if (!letter) throw new Error('No free drive letter for the short build path; move the project to a shorter folder.')
   run(`subst ${letter}: "${process.cwd()}"`)
   try {
-    run(`npx electron-builder ${target}`, `${letter}:\\`)
+    run(`npx electron-builder ${target} --config build/electron-builder.yml`, `${letter}:\\`)
   } finally {
     run(`subst ${letter}: /D`)
   }

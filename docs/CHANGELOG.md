@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Sync now only moves panels cut the same way. A coronal panel no longer jumps when a sagittal one is scrolled, and no longer loses its zoom.
+- A series put into a panel always starts fitted to the panel.
+- Hide patient data also hides the scan date.
+
 ## 0.2.4 (2026-12-02)
 
 - The flat app icon: a bunny inside a glowing X-ray-blue CT scanner on its stand.

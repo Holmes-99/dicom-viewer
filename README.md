@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/S02-sync.png" alt="Raybit showing two series of the demo chest CT side by side, synced, in lung and soft-tissue windows" width="900">
+  <img src="docs/images/mri-compare.png" alt="Raybit showing a knee MRI in four panels: sagittal, coronal and axial PD and sagittal T1, with reference lines and patient data hidden" width="900">
 </p>
 
 ## Status
@@ -35,6 +35,10 @@ Feature-complete and in everyday use: I built it for my father and brother, and 
 - Play cine loops, read every DICOM tag, and export JPEG, PNG or BMP images.
 - Make a patient disc folder that has a DICOMDIR and a copy of the viewer.
 - Reads compressed images too: JPEG, JPEG Lossless, JPEG-LS, JPEG 2000, HTJ2K, RLE and Deflate.
+
+<p align="center">
+  <img src="docs/images/mri-single.png" alt="A coronal knee MRI slice filling the Raybit window" width="900">
+</p>
 
 The desktop app never connects to the internet. Your images stay on your computer.
 
@@ -78,9 +82,9 @@ npm run demo
 npm run dev
 ```
 
-- [CONTRIBUTING.md](CONTRIBUTING.md): setting up, commands, pull requests and releases
+- [CONTRIBUTING](.github/CONTRIBUTING.md): setting up, commands, pull requests and releases
 - [docs/architecture.md](docs/architecture.md): how the viewer, the desktop shell and the offline lock fit together
 - [docs/design.md](docs/design.md): the icon, colours, type and voice
 - [docs/testing.md](docs/testing.md): the browser and desktop tests
-- [CHANGELOG.md](CHANGELOG.md): what changed in each version
-- [SECURITY.md](SECURITY.md): reporting a security problem privately
+- [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed in each version
+- [SECURITY](.github/SECURITY.md): reporting a security problem privately

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import { test, expect, axe, openDemo, press } from './helpers'
 
-const SHOTS = join(import.meta.dirname, '..', '..', 'docs', 'images')
+const SHOTS = join(import.meta.dirname, '.results', 'screens')
 
 async function exportAs(page: Page, format: 'JPEG' | 'BMP', name?: string) {
   await press(page, 'Control+s')
