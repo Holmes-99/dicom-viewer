@@ -13,9 +13,9 @@ const EXE = process.env.VIEWER_EXE
 const ELECTRON = EXE ?? (createRequire(import.meta.url)('electron') as string)
 const base = EXE ? [] : [APP]
 
-async function launch(args: string[] = []) {
+async function launch(args: string[] = [], env: Record<string, string> = {}) {
   const userData = mkdtempSync(join(tmpdir(), 'viewer-test-'))
-  const app = await electron.launch({ executablePath: EXE, args: [...base, ...args], env: { ...process.env, VIEWER_USER_DATA: userData } })
+  const app = await electron.launch({ executablePath: EXE, args: [...base, ...args], env: { ...process.env, VIEWER_USER_DATA: userData, ...env } })
   const page = await app.firstWindow()
   const problems: string[] = []
   page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()) })
@@ -105,4 +105,18 @@ test('D01-H5 a second launch hands its files to the open window and quits', asyn
   expect(code).toBe(0)
   await expect(firstPanel(page)).toHaveAccessibleName(/image 1 of 1$/, { timeout: 30_000 })
   expect(app.windows()).toHaveLength(1)
+})
+
+test('D01-H6 a splash with the name and the maker shows while the viewer starts, then closes by itself', async () => {
+  const { app } = await launch([], { VIEWER_SPLASH: '1' })
+  running = app
+  // the splash and the viewer open at almost the same moment; the splash is the one built from a data: page
+  const isSplash = (p: Page) => p.url().startsWith('data:')
+  const splash = app.windows().find(isSplash) ?? await app.waitForEvent('window', { predicate: isSplash, timeout: 10_000 })
+  await expect(splash.locator('h1')).toHaveText('Raybit DICOM Viewer')
+  await expect(splash.getByText('by Eng. Shatha Abualrob')).toBeVisible()
+  await expect(splash.getByText(/^Version \d+\.\d+\.\d+$/)).toBeVisible()
+  // it goes away on its own once the viewer is up, leaving the one viewer window
+  await expect.poll(() => app.windows().map((w) => w.url()), { timeout: 30_000 }).toEqual(['app://viewer/'])
+  await expect(app.windows()[0].getByRole('dialog', { name: 'Before you start' })).toBeVisible()
 })

@@ -45,10 +45,10 @@ jobs:
       # Mac: the app and the copy inside the dmg must carry a valid signature, or a downloaded copy is "damaged"
       - if: runner.os == 'macOS'
         run: |
-          codesign --verify --deep --strict --verbose=2 release/mac-universal/Raybit.app
-          codesign --display --verbose=2 release/mac-universal/Raybit.app
+          codesign --verify --deep --strict --verbose=2 "release/mac-universal/Raybit DICOM Viewer.app"
+          codesign --display --verbose=2 "release/mac-universal/Raybit DICOM Viewer.app"
           hdiutil attach release/Raybit-Mac.dmg -mountpoint /tmp/raybit -nobrowse -readonly
-          codesign --verify --deep --strict --verbose=2 /tmp/raybit/Raybit.app
+          codesign --verify --deep --strict --verbose=2 "/tmp/raybit/Raybit DICOM Viewer.app"
           hdiutil detach /tmp/raybit
       # the desktop checks (offline lock, opening files) against the program just built
       - run: npx playwright install chromium

@@ -49,7 +49,7 @@ The browser version is the same viewer. It opens images from your computer and n
 The downloads are not code-signed, so your computer warns you once:
 
 - **Windows:** "Windows protected your PC". Click **More info**, then **Run anyway**.
-- **Mac:** open Raybit once, and close the message that says Apple could not check it. Then open System Settings → **Privacy & Security**, scroll down, click **Open Anyway** next to Raybit, and confirm. After that it opens normally.
+- **Mac:** open Raybit once, and close the message that says Apple could not check it. Then open System Settings → **Privacy & Security**, scroll down, click **Open Anyway** next to Raybit DICOM Viewer, and confirm. After that it opens normally.
 
 ## Not a medical device
 

@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.2.5 (2026-12-03)
 
+- The installed app is now called Raybit DICOM Viewer, so searching for "DICOM" or "viewer" in the Start menu or Spotlight finds it. Settings carry over from earlier versions.
+- A short start-up screen with the name and its maker, shown only while the viewer loads.
+- Help → About Raybit shows the full name, the maker and the version.
 - Sync now only moves panels cut the same way. A coronal panel no longer jumps when a sagittal one is scrolled, and no longer loses its zoom.
 - A series put into a panel always starts fitted to the panel.
 - Hide patient data also hides the scan date.

@@ -36,6 +36,22 @@ test.describe('F01 first run', () => {
   })
 })
 
+test.describe('F01 about', () => {
+  test('F01-H7 About Raybit shows the full name, the maker and the version', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Help options' }).click()
+    await page.getByRole('menuitem', { name: 'About Raybit' }).click()
+    const about = page.getByRole('dialog', { name: 'About Raybit' })
+    await expect(about.getByText('Raybit DICOM Viewer')).toBeVisible()
+    await expect(about.getByText('by Eng. Shatha Abualrob')).toBeVisible()
+    await expect(about.getByText(/^Version \d+\.\d+\.\d+$/)).toBeVisible()
+    await axe(page, 'About Raybit')
+    await page.screenshot({ path: join(SHOTS, 'S-about.png') })
+    await about.getByRole('button', { name: 'Close' }).last().click()
+    await expect(about).toBeHidden()
+  })
+})
+
 test.describe('F01 open files', () => {
   test('F01-H2 + F01-E4 + F01-E5 open files: long UTF-8 name, two patients', async ({ page }) => {
     await openDemo(page)

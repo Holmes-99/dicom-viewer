@@ -49,6 +49,7 @@ export default function ViewerApp() {
   const [toast, setToast] = useState<ToastMsg | null>(null)
   const [notice, setNotice] = useState(() => { try { return localStorage.getItem(NOTICE_KEY) !== '1' } catch { return true } })
   const [noticeAck, setNoticeAck] = useState(false)
+  const [about, setAbout] = useState(false)
   const [dropping, setDropping] = useState(false)
   const [cine, setCine] = useState<{ panel: number; fps: number; loop: boolean; playing: boolean; series: string | null } | null>(null)
   const [sync, setSync] = useState(true) // VERIFY: is auto sync on by default in the original?
@@ -320,7 +321,7 @@ export default function ViewerApp() {
         <input ref={zipInput} aria-label="Choose ZIP archives to open" type="file" accept=".zip,application/zip" multiple hidden onChange={(e) => { openFiles(e.target.files); e.target.value = '' }} />
 
         <Toolbar>
-          <ToolButton icon={<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={26} height={26} className="rounded-md" />} label="About Raybit" onClick={() => setNotice(true)} />
+          <ToolButton icon={<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={26} height={26} className="rounded-md" />} label="About Raybit" onClick={() => setAbout(true)} />
           <ToolSep />
           <ToolButton icon={<FolderOpen size={I} />} label="Open folder" shortcut="Ctrl+O" onClick={() => folderInput.current?.click()} menu={openMenu} />
           <ToolSep />
@@ -363,7 +364,7 @@ export default function ViewerApp() {
           {soon('Print', <Printer size={I} />)}
           <ToolButton icon={<Tags size={I} />} label="DICOM tags" shortcut="F2" onClick={openTags} disabled={!session} />
           <div className="flex-1" />
-          <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setNotice(true) }, ...(import.meta.env.DEV ? [{ label: 'Design system page', onSelect: () => { location.hash = '#/design' } }] : [])]} />
+          <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setAbout(true) }, ...(import.meta.env.DEV ? [{ label: 'Design system page', onSelect: () => { location.hash = '#/design' } }] : [])]} />
         </Toolbar>
 
         {progress && (
@@ -458,6 +459,19 @@ export default function ViewerApp() {
             </p>
           </div>
           {isFirstRun() && <Checkbox label="I understand" checked={noticeAck} onChange={setNoticeAck} />}
+        </Dialog>
+
+        <Dialog open={about} onOpenChange={setAbout} title="About Raybit" size="sm"
+          footer={<DialogClose asChild><Button variant="primary">Close</Button></DialogClose>}>
+          <div className="flex flex-col items-center gap-1 text-center">
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={64} height={64} className="mb-2 rounded-xl" />
+            <p className="text-lg">Raybit DICOM Viewer</p>
+            <p className="text-sm text-muted">by Eng. Shatha Abualrob</p>
+            <p className="text-xs text-muted">Version {__APP_VERSION__}</p>
+          </div>
+          <p className="text-sm text-muted">
+            Free and open source under the MIT License. Raybit is not a certified medical device: the clinician who reads the images makes the diagnosis.
+          </p>
         </Dialog>
       </div>
     </TooltipProvider>

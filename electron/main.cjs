@@ -34,8 +34,9 @@ function portableDataDir() {
     return path.join(app.getPath('temp'), 'Raybit data')
   }
 }
-const dataDir = process.env.VIEWER_USER_DATA || portableDataDir()
-if (dataDir) app.setPath('userData', dataDir)
+// Installed copies keep the folder they had as plain "Raybit", so the longer name in v0.2.5 loses no settings.
+const dataDir = process.env.VIEWER_USER_DATA || portableDataDir() || path.join(app.getPath('appData'), 'Raybit')
+app.setPath('userData', dataDir)
 
 // ------------------------------------------------------------ single instance: a second launch hands its files over
 // Chromium rewrites the command line it hands to the first instance, so the paths travel resolved, as data.
@@ -303,6 +304,62 @@ async function serve(req) {
   }
 }
 
+// ------------------------------------------------------------ splash
+// Shown while the viewer starts: the icon, the name and who made it. It closes as soon as the viewer is on
+// screen, never later than that on purpose; the only wait is a short minimum so it does not just flicker.
+// Test launches skip it (VIEWER_USER_DATA) unless they ask for it with VIEWER_SPLASH=1.
+const SPLASH_MIN_MS = 600
+/** @type {BrowserWindow | null} */
+let splash = null
+let splashShownAt = 0
+
+function splashHtml() {
+  const icon = fs.readFileSync(path.join(__dirname, 'icon.png')).toString('base64')
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Raybit DICOM Viewer</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'">
+<style>
+  html,body{margin:0;height:100%;background:#1b1c1f;color:#e9eaec;font-family:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;
+    -webkit-user-select:none;user-select:none;cursor:default;overflow:hidden}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:1px solid #3b3e44;box-sizing:border-box;
+    animation:in .25s ease-out both}
+  @keyframes in{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){body{animation:none}}
+  img{width:96px;height:96px;margin-bottom:12px}
+  h1{margin:0;font-size:20px;font-weight:600;line-height:28px}
+  p{margin:0;font-size:14px;line-height:20px;color:#a4a8b0}
+  small{position:absolute;bottom:12px;font-size:12px;line-height:16px;color:#a4a8b0}
+</style></head><body>
+<img src="data:image/png;base64,${icon}" alt="">
+<h1>Raybit DICOM Viewer</h1>
+<p>by Eng. Shatha Abualrob</p>
+<small>Version ${esc(app.getVersion())}</small>
+</body></html>`
+}
+
+function showSplash() {
+  if (process.env.VIEWER_USER_DATA && process.env.VIEWER_SPLASH !== '1') return
+  splash = new BrowserWindow({
+    width: 400, height: 260, frame: false, resizable: false, movable: true, minimizable: false, maximizable: false,
+    fullscreenable: false, skipTaskbar: true, center: true, show: false, backgroundColor: '#1b1c1f',
+    title: 'Raybit DICOM Viewer', icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false, javascript: false, spellcheck: false },
+  })
+  splash.once('ready-to-show', () => { splashShownAt = Date.now(); splash?.show() })
+  splash.on('closed', () => { splash = null })
+  splash.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(splashHtml()))
+}
+
+/** shows the viewer and closes the splash, after the short minimum if the splash only just appeared */
+function revealViewer() {
+  if (!splash) { win?.show(); return }
+  const wait = splashShownAt ? Math.max(0, SPLASH_MIN_MS - (Date.now() - splashShownAt)) : 0
+  setTimeout(() => {
+    win?.show()
+    splash?.close()
+  }, wait)
+}
+
 // ------------------------------------------------------------ window
 function createWindow() {
   win = new BrowserWindow({
@@ -321,7 +378,7 @@ function createWindow() {
       webviewTag: false,
     },
   })
-  win.once('ready-to-show', () => win?.show())
+  win.once('ready-to-show', revealViewer)
   win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith(ORIGIN + '/')) e.preventDefault() })
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   win.webContents.on('did-start-loading', () => { rendererReady = false })
@@ -371,6 +428,7 @@ app.whenReady().then(() => {
     if (e.sender !== win?.webContents || !root) return []
     return listFiles([root])
   })
+  showSplash()
   createWindow()
   app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow() })
 })

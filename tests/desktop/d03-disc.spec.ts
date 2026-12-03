@@ -123,7 +123,7 @@ test('D03-H1 the disc folder has every image, a valid DICOMDIR and a START HERE 
   const copied = join(disc, 'Viewer', 'Raybit.exe')
   expect(existsSync(copied)).toBe(true)
   expect(readFileSync(join(disc, 'autorun.inf'), 'utf8')).toMatch(/open=Viewer\\Raybit\.exe/)
-  expect(existsSync(join(disc, 'Viewer', 'Uninstall Raybit.exe'))).toBe(false)
+  expect(readdirSync(join(disc, 'Viewer')).filter((n) => /^uninstall/i.test(n)), 'no uninstaller on the disc').toEqual([])
   const fromDisc = await launch([], copied)
   await expect(firstPanel(fromDisc.page)).toHaveAccessibleName(/Axial 2\.5 mm lung, image 1 of 80/, { timeout: 30_000 })
   await expect(fromDisc.page.getByRole('listbox', { name: 'Series' }).getByRole('option')).toHaveCount(4)
