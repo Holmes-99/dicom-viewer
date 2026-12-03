@@ -2,7 +2,7 @@
 # (a dmg can only be made on a Mac). Started by hand (Actions → Build → Run workflow): the files appear
 # under the run's "Artifacts" only. A pushed version tag like v0.2.0 also publishes them on the
 # repository's Releases page, with the notes in .github/release-notes.md.
-# A tag ending in -classic (v1.0.0-classic) builds the classic-layout edition instead (src/edition.ts) and
+# A tag ending in -classic (v1.0.1-classic) builds the classic-layout edition instead (src/edition.ts), Windows only, and
 # publishes it with .github/release-notes-classic.md, never marked as the latest release, so the
 # releases/latest/download links keep serving the main edition.
 name: Build
@@ -23,16 +23,11 @@ jobs:
     name: build (${{ matrix.os }})
     strategy:
       fail-fast: false
+      # the classic edition is Windows only
       matrix:
-        include:
-          - os: windows-latest
-            script: dist
-            files: |
-              release/*.exe
-          - os: macos-latest
-            script: dist:mac
-            files: |
-              release/*.dmg
+        include: ${{ fromJSON(endsWith(github.ref_name, '-classic')
+          && '[{"os":"windows-latest","script":"dist","files":"release/*.exe"}]'
+          || '[{"os":"windows-latest","script":"dist","files":"release/*.exe"},{"os":"macos-latest","script":"dist:mac","files":"release/*.dmg"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -85,7 +80,8 @@ jobs:
         run: |
           ls -l out
           if [ "$CLASSIC" = "true" ]; then
-            gh release create "$TAG" out/*.exe out/*.dmg --title "Raybit 1.0 – classic layout" --notes-file .github/release-notes-classic.md --latest=false
+            V="${TAG#v}"; V="${V%-classic}"
+            gh release create "$TAG" out/*.exe --title "Raybit $V – classic layout" --notes-file .github/release-notes-classic.md --latest=false
           else
             gh release create "$TAG" out/*.exe out/*.dmg --title "Raybit $TAG" --notes-file .github/release-notes.md --latest
           fi
