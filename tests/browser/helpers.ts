@@ -45,7 +45,8 @@ export async function openDemo(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Try the demo study' }).click()
   await expect(panel(page, 0)).toHaveAccessibleName(/Axial 2\.5 mm lung, image 1 of 80/, { timeout: 30_000 })
-  await expect(page.getByText(/^Im 1 \/ 80$/)).toBeVisible()
+  // "Im 1 / 80", or "Im: 1/80" in the classic edition
+  await expect(page.getByText(/^Im:? 1 ?\/ ?80$/)).toBeVisible()
 }
 
 export async function openFiles(page: Page, names: string[], input = 'Choose files to open') {

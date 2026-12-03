@@ -3,6 +3,7 @@ import { Slider } from 'radix-ui'
 import { ArrowDownUp, ChevronDown, CircleX, Link2, LoaderCircle, Pause, Play, Repeat } from 'lucide-react'
 import { Menu, Tip, type MenuEntry } from './overlays'
 import { cx } from './controls'
+import { CLASSIC } from '../edition'
 
 /* ---------- ToolButton ---------- */
 export function ToolButton({
@@ -18,7 +19,7 @@ export function ToolButton({
           aria-pressed={active ?? undefined}
           disabled={disabled}
           onClick={onClick}
-          className={cx(base, tone, 'h-9 w-9', menu ? 'rounded-l-md' : 'rounded-md')}
+          className={cx(base, tone, CLASSIC ? 'h-10 w-10' : 'h-9 w-9', menu ? 'rounded-l-md' : 'rounded-md')}
         >
           {icon}
         </button>
@@ -27,7 +28,7 @@ export function ToolButton({
         <Menu
           items={menu}
           trigger={
-            <button aria-label={`${label} options`} aria-haspopup="menu" disabled={disabled} className={cx(base, tone, 'h-9 w-3.5 rounded-r-md')}>
+            <button aria-label={`${label} options`} aria-haspopup="menu" disabled={disabled} className={cx(base, tone, CLASSIC ? 'h-10 w-4' : 'h-9 w-3.5', 'rounded-r-md')}>
               <ChevronDown size={12} />
             </button>
           }
@@ -49,7 +50,7 @@ export function Toolbar({ children, label = 'Viewer tools' }: { children: ReactN
     btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length]?.focus()
   }
   return (
-    <div ref={ref} role="toolbar" aria-label={label} onKeyDown={onKey} className="flex h-11 min-w-0 shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border bg-surface px-1.5 [scrollbar-width:none]">
+    <div ref={ref} role="toolbar" aria-label={label} onKeyDown={onKey} className={cx(CLASSIC ? 'h-13' : 'h-11', 'flex min-w-0 shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border bg-surface px-1.5 [scrollbar-width:none]')}>
       {children}
     </div>
   )

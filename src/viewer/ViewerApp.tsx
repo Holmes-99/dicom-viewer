@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowDownUp, Circle, CircleHelp, Columns2, Contrast, Copy, Cuboid, Disc, Download, Film, FolderOpen, Hand, Info, Layers,
-  LayoutGrid, Link2, Printer, RotateCw, Ruler, Server, Square, SunMoon, Tags, Triangle, Undo2, ZoomIn, Database, Sparkles,
+  LayoutGrid, Link2, Maximize, Printer, RotateCw, Ruler, Server, Square, SunMoon, Tags, Triangle, Undo2, ZoomIn, Database, Sparkles,
 } from 'lucide-react'
 import { CineControl, ToolButton, ToolSep, Toolbar, LayoutPicker } from '../components/viewer'
 import { Button, Checkbox } from '../components/controls'
@@ -24,11 +24,14 @@ import { fmtDate } from './format'
 import { ZipPasswordError } from '../dicom/zip'
 import type { DataSet } from 'dicom-parser'
 import { X } from 'lucide-react'
+import { CLASSIC } from '../edition'
+import { ClassicSidebar } from './ClassicSidebar'
+import { fmtName, fmtTime } from './format'
 
 const source = webSource
 const MAX = 25
 const vpId = (i: number) => `panel-${i}`
-const I = 20
+const I = CLASSIC ? 24 : 20
 const NOTICE_KEY = 'viewer.notice.v1'
 
 type ToastMsg = { tone: 'success' | 'warning' | 'danger'; title: string; body?: string; disc?: DriveDisc }
@@ -225,6 +228,22 @@ export default function ViewerApp() {
   const activeSeries = findSeries(session, panels[active])
   const exportName = activeSeries ? `${activeSeries.modality}_Se${activeSeries.number ?? 0}` : 'image'
 
+  // classic edition: the window title names what is on screen (the patient only while patient data shows)
+  const activeCtx = activeSeries ? studyOf(session, activeSeries.seriesUid) : null
+  const windowTitle = CLASSIC && activeSeries
+    ? [!hidePatient && activeCtx && (fmtName(activeCtx.patient.name) || 'Unnamed'),
+      !hidePatient && activeCtx && [fmtDate(activeCtx.study.date), fmtTime(activeCtx.study.time)].filter(Boolean).join(' '),
+      activeSeries.description || activeSeries.modality, 'Raybit DICOM Viewer'].filter(Boolean).join(' - ')
+    : null
+  useEffect(() => {
+    if (!CLASSIC) return
+    document.title = windowTitle ?? 'Raybit DICOM Viewer'
+  }, [windowTitle])
+  const toggleFullScreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+    else document.documentElement.requestFullscreen().catch(() => {})
+  }
+
   // ------------------------------------------------------------ keyboard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -363,8 +382,12 @@ export default function ViewerApp() {
             ]} />
           {soon('Print', <Printer size={I} />)}
           <ToolButton icon={<Tags size={I} />} label="DICOM tags" shortcut="F2" onClick={openTags} disabled={!session} />
-          <div className="flex-1" />
+          {!CLASSIC && <div className="flex-1" />}
           <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setAbout(true) }, ...(import.meta.env.DEV ? [{ label: 'Design system page', onSelect: () => { location.hash = '#/design' } }] : [])]} />
+          {CLASSIC && <>
+            <div className="flex-1" />
+            <ToolButton icon={<Maximize size={I} />} label="Full screen" shortcut="F11" onClick={toggleFullScreen} />
+          </>}
         </Toolbar>
 
         {progress && (
@@ -374,7 +397,12 @@ export default function ViewerApp() {
         )}
 
         <div className="flex min-h-0 flex-1">
-          {session && (
+          {session && CLASSIC && (
+            <ClassicSidebar session={session} selected={selectedThumb} hidePatient={hidePatient}
+              shownIn={(uid) => { const i = panels.slice(0, count).indexOf(uid); return i >= 0 ? i + 1 : undefined }}
+              onSelect={setSelectedThumb} onOpen={showInActive} />
+          )}
+          {session && !CLASSIC && (
             <div role="listbox" aria-label="Series" className="flex w-[120px] shrink-0 flex-col items-center gap-2 overflow-y-auto border-r border-border bg-surface py-2">
               {series.map((se) => {
                 const shownIn = panels.slice(0, count).indexOf(se.seriesUid)
@@ -400,7 +428,8 @@ export default function ViewerApp() {
                       <StackPanel viewportId={vpId(i)} series={se} patient={ctx?.patient ?? null} study={ctx?.study ?? null}
                         active={i === active && count > 1} hidePatient={hidePatient} showOverlay={showOverlay}
                         onActivate={() => setActive(i)}
-                        onDropSeries={(uid) => setPanels((p) => { const n = [...p]; n[i] = uid; return n })} />
+                        onDropSeries={(uid) => setPanels((p) => { const n = [...p]; n[i] = uid; return n })}
+                        onClose={() => setPanels((p) => { const n = [...p]; n[i] = null; return n })} />
                     </div>
                   )
                 })}
@@ -422,6 +451,13 @@ export default function ViewerApp() {
             )}
           </div>
         </div>
+
+        {CLASSIC && (
+          <div role="status" className="flex h-6 shrink-0 items-center gap-4 border-t border-border bg-surface px-2 text-xs text-muted">
+            <span>{progress ? `Reading files: ${progress.done} / ${progress.total}` : 'Ready'}</span>
+            {session && <span>{series.length} series</span>}
+          </div>
+        )}
 
         {toast && (
           <div className="fixed bottom-4 right-4 z-50">

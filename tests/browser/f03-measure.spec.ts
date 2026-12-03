@@ -25,10 +25,11 @@ test.describe('F03 measure', () => {
 
   test('F03-H1 length in mm', async ({ page }) => {
     await drawLine(page)
-    const text = (await labels(panel(page, 0))).find((t) => /mm/.test(t))!
-    // 140 mm apart on the phantom
-    expect(Number(/([\d.]+) mm/.exec(text)![1])).toBeGreaterThan(130)
-    expect(Number(/([\d.]+) mm/.exec(text)![1])).toBeLessThan(150)
+    // 140 mm apart on the phantom. The label can still show a value from mid-drag for a moment on a busy
+    // machine, so wait for the settled one.
+    const mm = async () => Number(/([\d.]+) mm/.exec((await labels(panel(page, 0))).find((t) => /mm/.test(t)) ?? '')?.[1] ?? NaN)
+    await expect.poll(mm).toBeGreaterThan(130)
+    expect(await mm()).toBeLessThan(150)
   })
 
   test('F03-H2 ellipse in the lung reads about -850 HU', async ({ page }) => {

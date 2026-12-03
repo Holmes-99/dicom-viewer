@@ -3,14 +3,14 @@ import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
 
-const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string }
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string; classicVersion: string }
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // the web version lives under /dicom-viewer/ on GitHub Pages; the desktop app serves from app://viewer/
   base: process.env.VIEWER_BASE ?? '/',
   plugins: [react(), tailwindcss()],
   // shown in Help → About Raybit
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(mode === 'classic' ? pkg.classicVersion : pkg.version) },
   server: { port: 5173, strictPort: true },
   // xmlbuilder2 (pulled in through the metadata package) extends Node's EventEmitter
   resolve: { alias: { events: 'events/' } },
@@ -31,4 +31,4 @@ export default defineConfig({
   },
   worker: { format: 'es' },
   build: { rolldownOptions: { output: { strictExecutionOrder: true } } },
-})
+}))

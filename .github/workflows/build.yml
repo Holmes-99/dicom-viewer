@@ -2,6 +2,9 @@
 # (a dmg can only be made on a Mac). Started by hand (Actions → Build → Run workflow): the files appear
 # under the run's "Artifacts" only. A pushed version tag like v0.2.0 also publishes them on the
 # repository's Releases page, with the notes in .github/release-notes.md.
+# A tag ending in -classic (v1.0.0-classic) builds the classic-layout edition instead (src/edition.ts) and
+# publishes it with .github/release-notes-classic.md, never marked as the latest release, so the
+# releases/latest/download links keep serving the main edition.
 name: Build
 
 on:
@@ -11,6 +14,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  CLASSIC: ${{ endsWith(github.ref_name, '-classic') }}
 
 jobs:
   build:
@@ -39,7 +45,7 @@ jobs:
       - run: node node_modules/electron/install.js
       # synthetic demo study (no patient data); it ships inside the app for "Try the demo study"
       - run: npm run demo
-      - run: npm run ${{ matrix.script }}
+      - run: npm run ${{ matrix.script }} -- ${{ env.CLASSIC == 'true' && '--classic' || '' }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'   # unsigned until a signing decision is made
       # Mac: the app and the copy inside the dmg must carry a valid signature, or a downloaded copy is "damaged"
@@ -47,7 +53,7 @@ jobs:
         run: |
           codesign --verify --deep --strict --verbose=2 "release/mac-universal/Raybit DICOM Viewer.app"
           codesign --display --verbose=2 "release/mac-universal/Raybit DICOM Viewer.app"
-          hdiutil attach release/Raybit-Mac.dmg -mountpoint /tmp/raybit -nobrowse -readonly
+          hdiutil attach release/*.dmg -mountpoint /tmp/raybit -nobrowse -readonly
           codesign --verify --deep --strict --verbose=2 "/tmp/raybit/Raybit DICOM Viewer.app"
           hdiutil detach /tmp/raybit
       # the desktop checks (offline lock, opening files) against the program just built
@@ -78,4 +84,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           ls -l out
-          gh release create "$TAG" out/Raybit-Setup.exe out/Raybit-Portable.exe out/Raybit-Mac.dmg             --title "Raybit $TAG" --notes-file .github/release-notes.md --latest
+          if [ "$CLASSIC" = "true" ]; then
+            gh release create "$TAG" out/*.exe out/*.dmg --title "Raybit 1.0 – classic layout" --notes-file .github/release-notes-classic.md --latest=false
+          else
+            gh release create "$TAG" out/*.exe out/*.dmg --title "Raybit $TAG" --notes-file .github/release-notes.md --latest
+          fi

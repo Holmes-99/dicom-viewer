@@ -1,21 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
-import { LoaderCircle } from 'lucide-react'
+import { LoaderCircle, X } from 'lucide-react'
+import { CLASSIC } from '../edition'
 import { ToolGroupManager } from '@cornerstonejs/tools'
 import type { Types } from '@cornerstonejs/core'
 import { engine, Events, stackViewport, TOOLGROUP_ID, ViewportType } from './engine'
 import { toWL } from './actions'
 import type { Patient, Series, Study } from '../dicom/types'
 import { cx } from '../components/controls'
-import { fmtDate, fmtName, fmtTime } from './format'
+import { fmtAge, fmtDate, fmtName, fmtTime } from './format'
 
 type Overlay = { index: number; total: number; ww: number; wc: number; zoom: number; z: number | null }
 
 export function StackPanel({
-  viewportId, series, patient, study, active, hidePatient, showOverlay, onActivate, onDropSeries,
+  viewportId, series, patient, study, active, hidePatient, showOverlay, onActivate, onDropSeries, onClose,
 }: {
   viewportId: string; series: Series | null; patient: Patient | null; study: Study | null
   active: boolean; hidePatient: boolean; showOverlay: boolean
   onActivate: () => void; onDropSeries: (seriesUid: string) => void
+  /** classic edition: the × on the panel's title strip empties the panel */
+  onClose?: () => void
 }) {
   const el = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'empty' | 'loading' | 'rendered' | 'error'>('empty')
@@ -91,10 +94,21 @@ export function StackPanel({
     return () => evs.forEach((e) => node.removeEventListener(e, update))
   }, [viewportId, series])
 
-  const corner = 'pointer-events-none absolute flex flex-col text-xs leading-4 text-overlay-text tabular-nums [text-shadow:0_0_2px_#000,0_1px_1px_#000]'
+  const corner = cx('pointer-events-none absolute flex flex-col text-overlay-text tabular-nums [text-shadow:0_0_2px_#000,0_1px_1px_#000]', CLASSIC ? 'text-sm leading-5' : 'text-xs leading-4')
+  const name = patient ? fmtName(patient.name) || 'Unnamed' : ''
+  const when = [fmtDate(study?.date ?? ''), fmtTime(study?.time ?? '')].filter(Boolean).join(' ')
+  const age = patient ? fmtAge(patient.birthDate, study?.date ?? '') : ''
+  const strip = [!hidePatient && name && (age ? `${name} (${age})` : name), !hidePatient && when, series?.description || series?.modality].filter(Boolean).join(' - ')
   return (
+    <div className="flex h-full w-full min-h-0 min-w-0 flex-col">
+    {CLASSIC && series && (
+      <div className={cx('flex h-5 shrink-0 items-center gap-1 pl-1.5 text-xs', active ? 'bg-accent-strong text-on-accent' : 'bg-surface-raised text-muted')}>
+        <span className="min-w-0 flex-1 truncate">{strip}</span>
+        {onClose && <button aria-label="Close this panel's series" onClick={(e) => { e.stopPropagation(); onClose() }} className="grid h-5 w-5 place-items-center hover:bg-black/30"><X size={12} /></button>}
+      </div>
+    )}
     <div
-      className={cx('relative h-full w-full min-h-0 min-w-0 overflow-hidden bg-viewport outline-1 -outline-offset-1', active ? 'outline outline-accent' : 'outline-transparent', dragOver && 'outline-2 outline-dashed outline-accent')}
+      className={cx('relative min-h-0 min-w-0 flex-1 overflow-hidden bg-viewport outline-1 -outline-offset-1', active && !CLASSIC ? 'outline outline-accent' : 'outline-transparent', dragOver && 'outline-2 outline-dashed outline-accent')}
       onMouseDownCapture={onActivate}
       // scrolling a panel with the wheel makes it the one the others follow
       onWheelCapture={active ? undefined : onActivate}
@@ -117,7 +131,33 @@ export function StackPanel({
         </div>
       )}
       {state === 'error' && <p role="alert" className="pointer-events-none absolute inset-0 grid place-items-center px-6 text-center text-sm text-danger">{err}</p>}
-      {state === 'rendered' && showOverlay && ov && (
+      {state === 'rendered' && showOverlay && ov && CLASSIC && (
+        <>
+          <div className={cx(corner, 'left-1.5 top-1')}>
+            <span>Im: {ov.index}/{ov.total}</span>
+            {series?.number != null && <span>Se: {series.number}</span>}
+          </div>
+          <div className={cx(corner, 'right-1.5 top-1 items-end text-right')}>
+            {hidePatient || !patient ? <span className="text-overlay-muted">Patient data hidden</span> : (
+              <>
+                <span>{name}</span>
+                {patient.id && <span>{patient.id}</span>}
+                <span>{[fmtDate(patient.birthDate), patient.sex].filter(Boolean).join(' ')}</span>
+              </>
+            )}
+            <span className="mt-4">{study?.description}</span>
+            <span>{series?.description}</span>
+          </div>
+          <div className={cx(corner, 'bottom-1 left-1.5')}>
+            <span>Zoom {ov.zoom}%</span>
+            {ov.z !== null && <span>Z {ov.z.toFixed(1)} mm</span>}
+            <span>WL: {ov.wc} WW: {ov.ww}</span>
+          </div>
+          {/* the scan date can identify a patient too, so it hides with the name */}
+          {!hidePatient && <div className={cx(corner, 'bottom-1 right-1.5 items-end')}><span>{when}</span></div>}
+        </>
+      )}
+      {state === 'rendered' && showOverlay && ov && !CLASSIC && (
         <>
           <div className={cx(corner, 'left-1.5 top-1')}>
             {hidePatient || !patient ? <span className="text-overlay-muted">Patient data hidden</span> : (
@@ -143,6 +183,7 @@ export function StackPanel({
           </div>
         </>
       )}
+    </div>
     </div>
   )
 }

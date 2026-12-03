@@ -2,6 +2,8 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: 'browser',
+  // the classic edition has its own run: playwright.classic.config.ts
+  testIgnore: 'classic*.spec.ts',
   globalSetup: './browser/global-setup.ts',
   outputDir: 'browser/.results',
   timeout: 60_000,

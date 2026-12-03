@@ -22,6 +22,7 @@ npm run app      # the desktop app (after npm run build)
 | `npm test` | the browser tests |
 | `npm run test:desktop` | the desktop tests (after `npm run build`) |
 | `npm run dist` | builds the Windows installer and portable exe, or the Mac dmg on a Mac, into `release/` |
+| `npm run dev:classic`, `test:classic`, `dist:classic` | the same for the classic-layout edition (`src/edition.ts`); a tag like `v1.0.0-classic` releases it, never as the latest release |
 | `npm run icons` | renders the app icons from `build/icon.svg` |
 | `npm run tokens` | regenerates `src/styles/tokens.css` from `tokens.json` |
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## Classic edition 1.0.0 (2026-12-03)
+
+A separate edition for long-time users of older desktop DICOM viewers, on its own release (never the latest one). The same viewer with a classic layout: a wide series column with the patient and study on top, a title strip over each image, bigger toolbar buttons, the image details in the classic corners, a status bar, and the patient and series in the window title. Built from the same code, so fixes reach both editions.
+
+- Tests: the length measurement test waits for the settled value, so it no longer fails on a busy machine.
+
 ## 0.2.5 (2026-12-03)
 
 - The installed app is now called Raybit DICOM Viewer, so searching for "DICOM" or "viewer" in the Start menu or Spotlight finds it. Settings carry over from earlier versions.
