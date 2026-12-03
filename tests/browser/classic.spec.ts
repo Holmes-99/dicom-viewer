@@ -23,6 +23,11 @@ test.describe('classic layout', () => {
     await expect(page.getByRole('status')).toContainText('Ready')
     await expect(page).toHaveTitle('PHANTOM DEMO - 2026-11-02 09:14 - Axial 2.5 mm lung - Raybit DICOM Viewer')
     await expect(page.getByRole('button', { name: 'Full screen' })).toBeVisible()
+    // the toolbar uses the classic icons, and Help shows the Raybit bunny and the icon credit
+    await expect(page.getByRole('button', { name: 'Help', exact: true }).locator('img')).toHaveAttribute('src', /help/)
+    await page.getByRole('button', { name: 'Help', exact: true }).click()
+    await expect(page.getByText('Toolbar icons © Medixant (RadiAnt DICOM Viewer), used with permission.')).toBeVisible()
+    await page.keyboard.press('Escape')
     await axe(page, 'classic viewer')
     await page.screenshot({ path: join(SHOTS, 'classic.png') })
 
@@ -33,7 +38,7 @@ test.describe('classic layout', () => {
   })
 
   test('C-E1 hide patient data clears the name and date everywhere, the window title too', async ({ page }) => {
-    await page.getByRole('button', { name: 'Copy image options' }).click()
+    await page.getByRole('button', { name: 'Toggle annotations options' }).click()
     await page.getByRole('menuitemcheckbox', { name: 'Hide patient data' }).click()
     await expect(page.getByText(/PHANTOM DEMO/)).toHaveCount(0)
     await expect(page.getByText(/2026-11-02/)).toHaveCount(0)

@@ -2,6 +2,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'vite'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string; classicVersion: string }
 
@@ -13,7 +14,13 @@ export default defineConfig(({ mode }) => ({
   define: { __APP_VERSION__: JSON.stringify(mode === 'classic' ? pkg.classicVersion : pkg.version) },
   server: { port: 5173, strictPort: true },
   // xmlbuilder2 (pulled in through the metadata package) extends Node's EventEmitter
-  resolve: { alias: { events: 'events/' } },
+  resolve: {
+    alias: {
+      events: 'events/',
+      // RadiAnt's toolbar icons (used with permission) are part of the classic edition only
+      '#classic-icons': fileURLToPath(new URL(mode === 'classic' ? './src/classic/icons.ts' : './src/classic/no-icons.ts', import.meta.url)),
+    },
+  },
   // Cornerstone's DICOM loader ships web workers and WASM codecs that Vite must not pre-bundle.
   optimizeDeps: {
     exclude: ['@cornerstonejs/dicom-image-loader'],

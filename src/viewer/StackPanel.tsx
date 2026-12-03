@@ -94,7 +94,7 @@ export function StackPanel({
     return () => evs.forEach((e) => node.removeEventListener(e, update))
   }, [viewportId, series])
 
-  const corner = cx('pointer-events-none absolute flex flex-col text-overlay-text tabular-nums [text-shadow:0_0_2px_#000,0_1px_1px_#000]', CLASSIC ? 'text-sm leading-5' : 'text-xs leading-4')
+  const corner = cx('pointer-events-none absolute flex flex-col tabular-nums [text-shadow:0_0_2px_#000,0_1px_1px_#000]', CLASSIC ? 'text-base leading-6 text-[var(--classic-overlay)]' : 'text-xs leading-4 text-overlay-text')
   const name = patient ? fmtName(patient.name) || 'Unnamed' : ''
   const when = [fmtDate(study?.date ?? ''), fmtTime(study?.time ?? '')].filter(Boolean).join(' ')
   const age = patient ? fmtAge(patient.birthDate, study?.date ?? '') : ''
@@ -102,7 +102,7 @@ export function StackPanel({
   return (
     <div className="flex h-full w-full min-h-0 min-w-0 flex-col">
     {CLASSIC && series && (
-      <div className={cx('flex h-5 shrink-0 items-center gap-1 pl-1.5 text-xs', active ? 'bg-accent-strong text-on-accent' : 'bg-surface-raised text-muted')}>
+      <div className={cx('flex h-5 shrink-0 items-center gap-1 bg-[var(--classic-strip)] pl-1.5 text-xs uppercase text-[var(--classic-strip-text)]', active && 'brightness-125')}>
         <span className="min-w-0 flex-1 truncate">{strip}</span>
         {onClose && <button aria-label="Close this panel's series" onClick={(e) => { e.stopPropagation(); onClose() }} className="grid h-5 w-5 place-items-center hover:bg-black/30"><X size={12} /></button>}
       </div>
@@ -138,7 +138,7 @@ export function StackPanel({
             {series?.number != null && <span>Se: {series.number}</span>}
           </div>
           <div className={cx(corner, 'right-1.5 top-1 items-end text-right')}>
-            {hidePatient || !patient ? <span className="text-overlay-muted">Patient data hidden</span> : (
+            {hidePatient || !patient ? <span>Patient data hidden</span> : (
               <>
                 <span>{name}</span>
                 {patient.id && <span>{patient.id}</span>}

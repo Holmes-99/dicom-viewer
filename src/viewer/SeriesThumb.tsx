@@ -36,11 +36,11 @@ export function SeriesThumb({ series, selected, panelIndex, onOpen, onSelect, cl
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen() }}
       title={series.description}
       className={classic
-        ? cx('flex w-full shrink-0 cursor-default flex-col items-center gap-1 border-b border-border px-1 pb-2 pt-1', selected ? 'bg-surface-hover shadow-[inset_3px_0_0_var(--accent)]' : 'hover:bg-surface-raised')
+        ? cx('mt-px flex w-full shrink-0 cursor-default flex-col items-center gap-1 border border-t-[#a8a8a8] border-l-[#a8a8a8] border-b-[#4a4a4a] border-r-[#4a4a4a] px-1 pb-2 pt-1', selected ? 'bg-[var(--classic-tile-selected)]' : 'group bg-[var(--classic-tile)] hover:bg-[var(--classic-tile-selected)]')
         : cx('flex w-24 shrink-0 cursor-default flex-col gap-1 rounded-md p-0.5', selected ? 'outline-2 outline-accent' : 'hover:bg-surface-hover')}
     >
-      {classic && <p className="w-full truncate px-0.5 text-center text-xs text-muted">{series.description || 'No description'}</p>}
-      <div className={cx('relative overflow-hidden rounded-sm bg-viewport', classic ? 'size-[100px]' : 'size-[92px]')}>
+      {classic && <p className={cx('w-full truncate px-0.5 text-center text-xs', selected ? 'text-[var(--classic-tile-selected-text)]' : 'text-[var(--classic-tile-text)] group-hover:text-[var(--classic-tile-selected-text)]')}>{series.description || 'No description'}</p>}
+      <div className={cx('relative overflow-hidden bg-viewport', classic ? 'size-[112px]' : 'size-[92px] rounded-sm')}>
         <canvas ref={canvas} aria-hidden className={cx('h-full w-full', state !== 'ready' && 'invisible')} />
         {state === 'loading' && <div className="absolute inset-0 animate-pulse bg-surface-hover/40" />}
         {state === 'failed' && (
@@ -49,7 +49,7 @@ export function SeriesThumb({ series, selected, panelIndex, onOpen, onSelect, cl
           </div>
         )}
         {!classic && <span className="absolute left-1 top-1 rounded-sm bg-black/70 px-1 font-mono text-2xs text-overlay-text">{series.number ?? '–'} · {series.modality || '?'}</span>}
-        <span className="absolute bottom-1 right-1 rounded-sm bg-black/70 px-1 font-mono text-2xs text-overlay-muted">{series.imageIds.length}</span>
+        <span className={cx('absolute bottom-1 right-1 rounded-sm bg-black/70 px-1 text-2xs', classic ? 'font-bold text-white' : 'font-mono text-overlay-muted')}>{series.imageIds.length}</span>
         {panelIndex !== undefined && (
           <span aria-label={`Shown in panel ${panelIndex}`} className="absolute bottom-1 left-1 grid size-4 place-items-center rounded-full bg-accent-strong text-2xs font-semibold text-on-accent">{panelIndex}</span>
         )}

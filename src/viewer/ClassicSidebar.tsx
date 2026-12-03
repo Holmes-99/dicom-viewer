@@ -11,19 +11,19 @@ export function ClassicSidebar({ session, selected, shownIn, hidePatient, onSele
   onSelect: (seriesUid: string) => void; onOpen: (seriesUid: string) => void
 }) {
   return (
-    <div role="listbox" aria-label="Series" className="flex w-[150px] shrink-0 flex-col overflow-y-auto border-r border-border bg-surface">
+    <div role="listbox" aria-label="Series" className="flex w-[168px] shrink-0 flex-col gap-px overflow-y-auto border-r border-black bg-[var(--classic-column)] p-0.5">
       {session.patients.map((pt) => (
         <div key={pt.key} role="group" aria-label={hidePatient ? 'Patient' : `Patient ${fmtName(pt.name) || 'Unnamed'}`}>
-          <div className="border-b border-border bg-accent-strong/35 px-1.5 py-1.5 text-center">
-            <p className="truncate text-sm font-semibold">{hidePatient ? 'Patient data hidden' : fmtName(pt.name) || 'Unnamed'}</p>
-            {!hidePatient && pt.birthDate && <p className="text-xs text-muted">{fmtDate(pt.birthDate)}</p>}
+          <div className="bg-[var(--classic-patient)] px-1.5 py-1.5 text-center text-white">
+            <p className="text-sm font-bold uppercase leading-4">{hidePatient ? 'Patient data hidden' : fmtName(pt.name) || 'Unnamed'}</p>
+            {!hidePatient && pt.birthDate && <p className="mt-0.5 text-xs font-bold">{fmtDate(pt.birthDate)}</p>}
           </div>
           {pt.studies.map((st) => (
             <div key={st.studyUid}>
-              <div className="border-b border-border bg-accent-strong/15 px-1.5 py-1 text-center text-xs leading-4">
-                {!hidePatient && <p className="font-semibold">{[fmtDate(st.date), fmtTime(st.time)].filter(Boolean).join(' ')}</p>}
-                {st.description && <p className="truncate text-muted">{st.description}</p>}
-                <p className="text-muted">{st.modalities.join(', ') || '?'}: {st.series.length} series</p>
+              <div className="mt-px bg-[var(--classic-study)] px-1.5 py-1 text-center text-xs font-bold leading-4 text-white">
+                {!hidePatient && <p>{[fmtDate(st.date), fmtTime(st.time)].filter(Boolean).join(' ')}</p>}
+                {st.description && <p className="truncate font-normal">{st.description}</p>}
+                <p className="mt-2">{st.modalities.join(', ') || '?'}: {st.series.length} series</p>
               </div>
               {st.series.map((se) => (
                 <SeriesThumb key={se.seriesUid} classic series={se} selected={selected === se.seriesUid} panelIndex={shownIn(se.seriesUid)}

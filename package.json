@@ -6,7 +6,7 @@
   "license": "MIT",
   "private": true,
   "version": "0.2.5",
-  "classicVersion": "1.0.0",
+  "classicVersion": "1.0.1",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {

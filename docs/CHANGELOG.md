@@ -1,5 +1,12 @@
 # Changelog
 
+## Classic edition 1.0.1 (2026-12-04)
+
+- The toolbar now uses RadiAnt DICOM Viewer's own icons, in the same order, with permission from Medixant. The Help button shows the Raybit bunny.
+- RadiAnt's look: the grey toolbar, Tahoma text, the patient and study headers, grey series tiles and yellow image details.
+- Toolbar icons © Medixant (RadiAnt DICOM Viewer), used with permission. They ship only in the classic edition and are not under the MIT License; the main edition and the web version keep Raybit's own icons.
+- Windows only.
+
 ## Classic edition 1.0.0 (2026-12-03)
 
 A separate edition for long-time users of older desktop DICOM viewers, on its own release (never the latest one). The same viewer with a classic layout: a wide series column with the patient and study on top, a title strip over each image, bigger toolbar buttons, the image details in the classic corners, a status bar, and the patient and series in the window title. Built from the same code, so fixes reach both editions.

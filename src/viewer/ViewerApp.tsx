@@ -26,6 +26,8 @@ import type { DataSet } from 'dicom-parser'
 import { X } from 'lucide-react'
 import { CLASSIC } from '../edition'
 import { ClassicSidebar } from './ClassicSidebar'
+import { CLASSIC_ICONS } from '#classic-icons'
+import type { ClassicIcons } from '../classic/types'
 import { fmtName, fmtTime } from './format'
 
 const source = webSource
@@ -255,6 +257,7 @@ export default function ViewerApp() {
       if (ctrl && k.toLowerCase() === 'o') return run(() => (e.shiftKey ? fileInput : folderInput).current?.click())
       if (ctrl && k.toLowerCase() === 'c') return run(copy)
       if (ctrl && k.toLowerCase() === 't') return run(() => setShowOverlay((v) => !v))
+      if (CLASSIC && k === 'F12') return run(() => setShowOverlay((v) => !v))
       if (ctrl && k.toLowerCase() === 'r') return run(() => rotate(activeId, 90))
       if (ctrl && k.toLowerCase() === 'h') return run(() => flip(activeId, 'h'))
       if (ctrl && k.toLowerCase() === 's' && session) return run(() => setExportOpen(true))
@@ -326,6 +329,73 @@ export default function ViewerApp() {
   const t = (id: ToolId) => ({ active: !!session && tool === id, onClick: () => chooseTool(id), disabled: !session })
   const soon = (label: string, icon: ReactNode) => <ToolButton icon={icon} label={`${label} (coming soon)`} disabled />
 
+  // classic edition: RadiAnt's toolbar, button for button, with its icons (used with permission)
+  const measureTools: { id: ToolId; label: string; key: string; icon: keyof ClassicIcons }[] = [
+    { id: 'length', label: 'Length', key: 'L', icon: 'length' },
+    { id: 'angle', label: 'Angle', key: 'A', icon: 'angle' },
+    { id: 'cobb', label: 'Cobb angle', key: '', icon: 'cobb' },
+    { id: 'ellipse', label: 'Ellipse', key: 'E', icon: 'ellipse' },
+    { id: 'rect', label: 'Rectangle', key: 'R', icon: 'rect' },
+  ]
+  const measure = measureTools.find((m) => m.id === tool) ?? measureTools[0]
+  const classicToolbar = (ic: ClassicIcons) => {
+    const img = (name: keyof ClassicIcons) => <img src={ic[name]} alt="" width={32} height={32} draggable={false} />
+    return (
+      <Toolbar>
+        {soon('Local archive', img('archive'))}
+        <ToolSep />
+        <ToolButton icon={img('open')} label="Open folder" shortcut="Ctrl+O" onClick={() => folderInput.current?.click()} menu={openMenu} />
+        {soon('Search and download studies from PACS', img('pacs'))}
+        <ToolButton icon={img('export')} label="Export images" shortcut="Ctrl+S" onClick={() => setExportOpen(true)} disabled={!session}
+          menu={[
+            { label: 'Export images…', shortcut: 'Ctrl+S', onSelect: () => setExportOpen(true) },
+            { label: 'Copy image', shortcut: 'Ctrl+C', onSelect: copy },
+            { label: desktop ? 'Prepare disc folder…' : 'Prepare disc folder… (desktop app)', icon: <Disc size={14} />, disabled: !desktop, onSelect: () => setDiscOpen(true) },
+          ]} />
+        {soon('Print', img('print'))}
+        <ToolSep />
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <button aria-label="Layout" className="grid h-10 w-10 place-items-center rounded-sm border border-transparent hover:border-[var(--classic-toolbar-edge)] hover:bg-[var(--classic-toolbar-hover)] disabled:pointer-events-none disabled:[&_img]:opacity-40 disabled:[&_img]:grayscale" disabled={!session}>{img('layout')}</button>
+          </Popover.Trigger>
+          <Popover.Portal><Popover.Content sideOffset={4} className="z-50"><LayoutPicker value={layout} onChange={changeLayout} /></Popover.Content></Popover.Portal>
+        </Popover.Root>
+        <ToolButton icon={img(sync ? 'syncOn' : 'syncOff')} label={sync ? 'Auto sync: on' : 'Auto sync: off'} active={!!session && sync} onClick={() => setSync((v) => !v)} disabled={!session} menu={syncMenu} />
+        <ToolButton icon={img('annotations')} label="Toggle annotations" shortcut="F12" active={!!session && showOverlay} onClick={() => setShowOverlay((v) => !v)} disabled={!session} menu={viewMenu} />
+        <ToolSep />
+        <ToolButton icon={img('series')} label="Series" shortcut="F4" onClick={() => setSeriesOpen(true)} disabled={!session}
+          menu={[
+            { label: 'Series list…', shortcut: 'F4', onSelect: () => setSeriesOpen(true) },
+            { label: 'Scroll through images', shortcut: 'B', onSelect: () => chooseTool('scroll') },
+            { label: 'DICOM tags…', shortcut: 'F2', onSelect: openTags },
+          ]} />
+        <ToolButton icon={img('wl')} label="Adjust image window" shortcut="W" {...t('wl')} menu={wlMenu} />
+        <ToolButton icon={img('pan')} label="Pan" shortcut="P" {...t('pan')} />
+        <ToolButton icon={img('zoom')} label="Zoom" shortcut="Z" {...t('zoom')}
+          menu={[{ label: 'Zoom', shortcut: 'Z', onSelect: () => chooseTool('zoom') }, { label: 'Reset view', shortcut: 'Esc', onSelect: () => resetView(activeId) }]} />
+        <ToolButton icon={img(measure.icon)} label={`Measure: ${measure.label}`} shortcut={measure.key || undefined} {...t(measure.id)}
+          active={!!session && measureTools.some((m) => m.id === tool)}
+          menu={[
+            ...measureTools.map((m): MenuEntry => ({ label: m.label, shortcut: m.key || undefined, onSelect: () => chooseTool(m.id) })),
+            { type: 'separator' },
+            { label: 'Calibrate…', onSelect: () => setCalib(lastLength(activeId)) },
+          ]} />
+        <ToolSep />
+        <ToolButton icon={img('transform')} label="Transformations" onClick={() => rotate(activeId, 90)} disabled={!session}
+          menu={[...rotateMenu, { type: 'separator' }, { label: 'Invert', shortcut: 'I', onSelect: () => toggleInvert(activeId) }, { label: 'Reset view', shortcut: 'Esc', onSelect: () => resetView(activeId) }]} />
+        <ToolButton icon={img('cine')} label={liveCine?.playing ? 'Pause cine' : 'Play cine'} shortcut="C" active={!!liveCine?.playing} onClick={toggleCine} disabled={!session} />
+        {soon('3D MPR', img('mpr'))}
+        {soon('3D volume rendering', img('vr'))}
+        {soon('Fusion', img('fusion'))}
+        {soon('Subtraction', img('subtraction'))}
+        <ToolSep />
+        <ToolButton icon={img('help')} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setAbout(true) }]} onClick={() => setAbout(true)} />
+        <div className="flex-1" />
+        <ToolButton icon={<Maximize size={20} className="text-[#2a2a2a]" />} label="Full screen" shortcut="F11" onClick={toggleFullScreen} />
+      </Toolbar>
+    )
+  }
+
   // ------------------------------------------------------------ render
   return (
     <TooltipProvider>
@@ -339,7 +409,7 @@ export default function ViewerApp() {
         <input ref={folderInput} aria-label="Choose a folder to open" type="file" multiple hidden {...{ webkitdirectory: '' }} onChange={(e) => { openFiles(e.target.files); e.target.value = '' }} />
         <input ref={zipInput} aria-label="Choose ZIP archives to open" type="file" accept=".zip,application/zip" multiple hidden onChange={(e) => { openFiles(e.target.files); e.target.value = '' }} />
 
-        <Toolbar>
+        {CLASSIC_ICONS ? classicToolbar(CLASSIC_ICONS) : (<Toolbar>
           <ToolButton icon={<img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={26} height={26} className="rounded-md" />} label="About Raybit" onClick={() => setAbout(true)} />
           <ToolSep />
           <ToolButton icon={<FolderOpen size={I} />} label="Open folder" shortcut="Ctrl+O" onClick={() => folderInput.current?.click()} menu={openMenu} />
@@ -382,13 +452,9 @@ export default function ViewerApp() {
             ]} />
           {soon('Print', <Printer size={I} />)}
           <ToolButton icon={<Tags size={I} />} label="DICOM tags" shortcut="F2" onClick={openTags} disabled={!session} />
-          {!CLASSIC && <div className="flex-1" />}
+          <div className="flex-1" />
           <ToolButton icon={<CircleHelp size={I} />} label="Help" menu={[{ label: 'About Raybit', onSelect: () => setAbout(true) }, ...(import.meta.env.DEV ? [{ label: 'Design system page', onSelect: () => { location.hash = '#/design' } }] : [])]} />
-          {CLASSIC && <>
-            <div className="flex-1" />
-            <ToolButton icon={<Maximize size={I} />} label="Full screen" shortcut="F11" onClick={toggleFullScreen} />
-          </>}
-        </Toolbar>
+        </Toolbar>)}
 
         {progress && (
           <div className="border-b border-border bg-surface px-3 py-2">
@@ -453,7 +519,7 @@ export default function ViewerApp() {
         </div>
 
         {CLASSIC && (
-          <div role="status" className="flex h-6 shrink-0 items-center gap-4 border-t border-border bg-surface px-2 text-xs text-muted">
+          <div role="status" className="flex h-6 shrink-0 items-center gap-4 border-t border-black bg-[var(--classic-status)] px-2 text-xs text-[var(--classic-status-text)]">
             <span>{progress ? `Reading files: ${progress.done} / ${progress.total}` : 'Ready'}</span>
             {session && <span>{series.length} series</span>}
           </div>
@@ -508,6 +574,9 @@ export default function ViewerApp() {
           <p className="text-sm text-muted">
             Free and open source under the MIT License. Raybit is not a certified medical device: the clinician who reads the images makes the diagnosis.
           </p>
+          {CLASSIC_ICONS && (
+            <p className="text-xs text-muted">Toolbar icons © Medixant (RadiAnt DICOM Viewer), used with permission.</p>
+          )}
         </Dialog>
       </div>
     </TooltipProvider>

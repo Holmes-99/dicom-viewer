@@ -18,6 +18,28 @@
   ::selection { background: var(--accent-strong); color: var(--on-accent); }
 }
 
+/* Classic edition (src/edition.ts): the look of older desktop DICOM viewers, sampled from RadiAnt */
+:root[data-edition="classic"] {
+  --classic-font: Tahoma, Verdana, "Segoe UI", sans-serif;
+  --classic-toolbar: #969696;
+  --classic-toolbar-hover: #aaaaaa;
+  --classic-toolbar-pressed: #b9b9b9;
+  --classic-toolbar-edge: #6e6e6e;
+  --classic-column: #1c1c1c;
+  --classic-patient: #604344;
+  --classic-study: #6c5755;
+  --classic-tile: #737373; /* RadiAnt uses #7f7f7f; a shade darker keeps white text at 4.5:1 */
+  --classic-tile-selected: #a3a3a3;
+  --classic-tile-text: #ffffff;
+  --classic-tile-selected-text: #111111;
+  --classic-strip: #463232;
+  --classic-strip-text: #d5ceb3;
+  --classic-overlay: #ffed92;
+  --classic-status: #323232;
+  --classic-status-text: #d0d0d0;
+}
+:root[data-edition="classic"] body { font-family: var(--classic-font); }
+
 @keyframes indeterminate {
   0% { transform: translateX(-100%); }
   100% { transform: translateX(300%); }

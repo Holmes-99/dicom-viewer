@@ -4,13 +4,18 @@ import { ArrowDownUp, ChevronDown, CircleX, Link2, LoaderCircle, Pause, Play, Re
 import { Menu, Tip, type MenuEntry } from './overlays'
 import { cx } from './controls'
 import { CLASSIC } from '../edition'
+import { CLASSIC_ICONS } from '#classic-icons'
 
 /* ---------- ToolButton ---------- */
 export function ToolButton({
   icon, label, shortcut, active, disabled, menu, onClick,
 }: { icon: ReactNode; label: string; shortcut?: string; active?: boolean; disabled?: boolean; menu?: MenuEntry[]; onClick?: () => void }) {
-  const base = 'grid place-items-center text-fg transition-colors duration-[var(--motion-fast)] disabled:text-disabled disabled:pointer-events-none'
-  const tone = active ? 'bg-accent-strong text-on-accent' : 'hover:bg-surface-hover'
+  const base = CLASSIC
+    ? 'grid place-items-center rounded-sm border border-transparent disabled:pointer-events-none disabled:[&_img]:opacity-40 disabled:[&_img]:grayscale'
+    : 'grid place-items-center text-fg transition-colors duration-[var(--motion-fast)] disabled:text-disabled disabled:pointer-events-none'
+  const tone = CLASSIC
+    ? (active ? 'border-[var(--classic-toolbar-edge)] bg-[var(--classic-toolbar-pressed)]' : 'hover:border-[var(--classic-toolbar-edge)] hover:bg-[var(--classic-toolbar-hover)]')
+    : (active ? 'bg-accent-strong text-on-accent' : 'hover:bg-surface-hover')
   return (
     <div className="flex" data-tool>
       <Tip label={label} shortcut={shortcut}>
@@ -19,7 +24,7 @@ export function ToolButton({
           aria-pressed={active ?? undefined}
           disabled={disabled}
           onClick={onClick}
-          className={cx(base, tone, CLASSIC ? 'h-10 w-10' : 'h-9 w-9', menu ? 'rounded-l-md' : 'rounded-md')}
+          className={cx(base, tone, CLASSIC ? 'h-10 w-10' : 'h-9 w-9', !CLASSIC && (menu ? 'rounded-l-md' : 'rounded-md'))}
         >
           {icon}
         </button>
@@ -28,8 +33,8 @@ export function ToolButton({
         <Menu
           items={menu}
           trigger={
-            <button aria-label={`${label} options`} aria-haspopup="menu" disabled={disabled} className={cx(base, tone, CLASSIC ? 'h-10 w-4' : 'h-9 w-3.5', 'rounded-r-md')}>
-              <ChevronDown size={12} />
+            <button aria-label={`${label} options`} aria-haspopup="menu" disabled={disabled} className={cx(base, tone, CLASSIC ? 'h-10 w-[15px]' : 'h-9 w-3.5', !CLASSIC && 'rounded-r-md')}>
+              {CLASSIC_ICONS ? <img src={CLASSIC_ICONS.dropdown} alt="" width={15} height={32} draggable={false} /> : <ChevronDown size={12} />}
             </button>
           }
         />
@@ -50,12 +55,12 @@ export function Toolbar({ children, label = 'Viewer tools' }: { children: ReactN
     btns[(i + (e.key === 'ArrowRight' ? 1 : -1) + btns.length) % btns.length]?.focus()
   }
   return (
-    <div ref={ref} role="toolbar" aria-label={label} onKeyDown={onKey} className={cx(CLASSIC ? 'h-13' : 'h-11', 'flex min-w-0 shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b border-border bg-surface px-1.5 [scrollbar-width:none]')}>
+    <div ref={ref} role="toolbar" aria-label={label} onKeyDown={onKey} className={cx(CLASSIC ? 'h-12 border-[var(--classic-toolbar-edge)] bg-[var(--classic-toolbar)]' : 'h-11 border-border bg-surface', 'flex min-w-0 shrink-0 items-center gap-0.5 overflow-x-auto overflow-y-hidden border-b px-1.5 [scrollbar-width:none]')}>
       {children}
     </div>
   )
 }
-export const ToolSep = () => <div role="separator" aria-orientation="vertical" className="mx-1 h-6 w-px bg-border" />
+export const ToolSep = () => <div role="separator" aria-orientation="vertical" className={cx('mx-1 h-6 w-px', CLASSIC ? 'h-8 bg-[var(--classic-toolbar-edge)] shadow-[1px_0_0_#b4b4b4]' : 'bg-border')} />
 
 /* ---------- Synthetic phantom (no real patient data, no original assets) ---------- */
 export function Phantom({ seed = 0, className }: { seed?: number; className?: string }) {

@@ -72,6 +72,8 @@ This program will not transfer any information to other networked systems unless
 
 Raybit is free and open source under the [MIT License](LICENSE).
 
+The toolbar icons of the classic edition (`src/classic/icons`) are © Medixant (RadiAnt DICOM Viewer), used with permission, and are not covered by the MIT License.
+
 ## For developers
 
 Raybit is built with Electron, React, TypeScript and Cornerstone3D.
